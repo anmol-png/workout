@@ -43,20 +43,24 @@ Suggested weights always snap to numbers you can actually load — 5 lb steps on
 
 ## STEP 3 — Your week
 
-You train **5 days**. Same days every week.
+You train **3 days**. Same days every week.
 
 | Day | What |
 |---|---|
-| **Monday** | Legs — squat day |
-| **Tuesday** | Push — chest, shoulders, triceps |
-| **Wednesday** | Pull — back, biceps |
-| **Thursday** | **Rest** |
-| **Friday** | Lower — glutes, hamstrings |
-| **Saturday** | Upper — chest, back, shoulders, arms |
-| **Sunday** | **Rest** |
+| **Monday** | Day A — Legs & Push (squat, bench) |
+| Tuesday | **Rest** |
+| **Wednesday** | Day B — Legs & Pull (RDL, pull-ups) |
+| Thursday | **Rest** |
+| Friday | **Rest** |
+| **Saturday** | Day C — Upper (chest, back, arms) |
+| Sunday | **Rest** |
+
+Three days, not five, because three is what you actually train — that is what nineteen weeks of
+your own log says, and a five-day plan attended three days a week trains nothing twice.
 
 Legs go first because they're the part you're chasing, and Monday is the only day that always
-follows two rest days. Train the priority when you're freshest.
+follows two rest days. Train the priority when you're freshest. Legs appear again on Wednesday —
+that second session is the whole point of the rebuild.
 
 You don't need to remember any of this. Open the app and it already knows what day it is and
 shows you that session.

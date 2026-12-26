@@ -1,4 +1,4 @@
-# Training Program — 5-Day PPLUL + Progress Tracker
+# Training Program — 3-Day Full Body + Progress Tracker
 
 > ### 👉 New here? Read **[START-HERE.md](START-HERE.md)** — just the steps, no theory.
 > Everything else in this repo is the reasoning behind those steps.
@@ -17,17 +17,25 @@ everything you do.
 
 | Day | Session | Emphasis |
 |---|---|---|
-| **Mon** | [Legs](program/03-Legs.md) | Hang power clean, squat anchor · + finisher |
-| **Tue** | [Push](program/01-Push.md) | Chest, delts, triceps |
-| **Wed** | [Pull](program/02-Pull.md) | Back, rear delts, biceps |
-| **Thu** | Rest | Walk |
-| **Fri** | [Lower](program/05-Lower.md) | Hinge/posterior + unilateral · + finisher |
-| **Sat** | [Upper](program/04-Upper.md) | Second chest/back/delt/arm dose |
-| **Sun** | Rest | Walk |
+| **Mon** | [Day A — Legs & Push](program/01-Day-A.md) | Squat · Bench · Quads · Delts |
+| Tue | Rest | Walk |
+| **Wed** | [Day B — Legs & Pull](program/02-Day-B.md) | Hinge · Pull-up · Hams · Back |
+| Thu | Rest | Walk |
+| Fri | Rest | Walk |
+| **Sat** | [Day C — Upper](program/03-Day-C.md) | Chest · Back · Delts · Arms |
+| Sun | Rest | Walk |
 
-Every muscle is trained **2×/week**, and every pair sits 3 and 4 days apart — no session runs on
-its partner's fatigue. **Legs open the week** because they're the priority, and the priority
-session should be trained on the freshest day you have.
+Three days, with a rest day between every one. Every muscle is trained **2×/week**, and a missed
+session costs a third of a muscle's week rather than all of it.
+
+**Rebuilt 26 Dec 2026**, from 32 logged sessions rather than from theory. The five-day PPLUL split
+it replaces was attended three days a week throughout; December delivered 15 weekly sets to the
+triceps and 4.2 to the quads, the Lower day was trained 0 times out of 32, and 16 of 48 prescribed
+exercises had never been performed once. See
+[the overview](program/00-Program-Overview.md) for the full reasoning.
+
+Plus **Arms & Core** as an optional fourth session, and a **Cardio & Core** block for training
+around an injury. Neither is scheduled.
 
 ---
 
@@ -36,7 +44,7 @@ session should be trained on the freshest day you have.
 | File | What's in it |
 |---|---|
 | **[00-Program-Overview.md](program/00-Program-Overview.md)** | Split rationale, weekly volume table, double progression, RPE, the 6-week mesocycle, autoregulation. **Read this first.** |
-| [01-Push.md](program/01-Push.md) · [02-Pull.md](program/02-Pull.md) · [03-Legs.md](program/03-Legs.md) · [04-Upper.md](program/04-Upper.md) · [05-Lower.md](program/05-Lower.md) | The five sessions, with the reasoning behind every set, rep, RPE and load, plus cues and substitutes. |
+| [01-Day-A.md](program/01-Day-A.md) · [02-Day-B.md](program/02-Day-B.md) · [03-Day-C.md](program/03-Day-C.md) | The three sessions, with the reasoning behind every set, rep, RPE and load, plus cues and substitutes. |
 | **[06-Nutrition.md](program/06-Nutrition.md)** | Calorie and protein targets, the self-correcting bodyweight feedback loop, an India-friendly protein guide, supplements, sleep. |
 | **[07-Pre-Workout.md](program/07-Pre-Workout.md)** | Energy for a 5:30pm session without wrecking sleep — the 4pm fuelling meal, caffeine timing maths, creatine and citrulline, and what to skip. |
 | [`app/`](app/) | The progress tracker. |
@@ -99,5 +107,6 @@ offline support on a GitHub Pages subpath).
 ## Archive
 
 [`archive/`](archive/) holds the superseded 4-day upper/lower plan (June 2026) — kept for
-reference. The Leg Day A session there has been folded into the current
-[Legs](program/03-Legs.md) and [Lower](program/05-Lower.md) days.
+reference. The 5-day PPLUL plan that ran from August to December 2026 is in the git history; its
+days and exercises still resolve inside the app so that the 32 sessions logged against them keep
+rendering, they simply cannot be scheduled.
