@@ -18,6 +18,26 @@
 
 /** Per-session general warm-up. ~5–8 minutes, before the first ramp set. */
 export const WARMUP = {
+  'fb-a': [
+    ['3 min easy bike', 'Core temperature — cold hips squat badly and cold shoulders press worse'],
+    ['Leg swings × 10/side, front-to-back and across', 'Opens the hips for the squat, which is the first thing you touch'],
+    ['Bodyweight squats × 10, slow to depth', 'Rehearses the pattern before any load goes on the bar'],
+    ['Band pull-aparts × 20', 'Sets the upper back so the bench and the shoulder press both have a base'],
+    ['Shoulder dislocates × 10', 'The shoulder press is late in this session — warm it early anyway'],
+  ],
+  'fb-b': [
+    ['3 min easy bike or rower', 'Core temperature and blood flow'],
+    ['Cat-cow × 10', 'Gets the spine moving before you hinge under load'],
+    ['Bodyweight hip hinge × 10, hands on hips', 'Teaches the RDL groove — hips back, not knees forward'],
+    ['Glute bridges × 15', 'Wakes the glutes so the RDL is not all lower back'],
+    ['Dead hang × 20–30 s', 'Opens the lats and wakes the grip before pull-ups'],
+  ],
+  'fb-c': [
+    ['3 min easy bike or rower', 'Core temperature'],
+    ['Band pull-aparts × 20 + shoulder circles', 'Everything today is upper body — warm the joint that does all of it'],
+    ['Scap push-ups × 10, scap pull-ups × 8', 'Sets the shoulder blades for both pressing and pulling'],
+    ['Light set of the incline press', 'Grooves the first pattern before loading it'],
+  ],
   push: [
     ['3 min easy bike or rower', 'Raise core temperature — cold joints press badly'],
     ['Band pull-aparts × 20', 'Wakes the upper back so your shoulders sit in a safe position'],

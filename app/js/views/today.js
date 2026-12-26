@@ -533,9 +533,23 @@ function checkPlausible(kg, exId, session) {
 
   const median = loads[Math.floor(loads.length / 2)];
   const ratio = kg / median;
+  const usual = U.w(median, exId);
+
+  // The kg/lb flip gets its own message, because it is the one with a specific, checkable answer.
+  // Three of these are in the logs already: the preacher curl read 60 on 10 Dec and 27.2 on
+  // 22 Dec, the cable overhead extension 30 then 13.6 — the same machine, one session entered in
+  // pounds and the other in kilos. A near-exact factor of 2.2046 is not a light day, it is a unit.
+  const LB = 2.2046226218;
+  const flipped = ratio > 1 ? ratio / LB : ratio * LB;
+  if (Math.abs(flipped - 1) < 0.05) {
+    const meant = ratio < 1 ? kg * LB : kg / LB;
+    toast(`That's exactly ${ratio < 1 ? 'a' : ''} ${ratio < 1 ? 'pound reading' : 'kilo reading'} \u2014 `
+      + `${U.num(kg, exId)} vs your usual ${usual}. Did you mean ${U.snapNum(meant, ex)}?`);
+    return;
+  }
+
   if (ratio >= 0.6 && ratio <= 1.7) return;
 
-  const usual = U.w(median, exId);
   toast(ratio < 0.6
     ? `That's about ${ratio < 0.58 ? 'half' : 'well under'} your usual ${usual} — logging one side?`
     : `That's well over your usual ${usual} — counting both plates?`);

@@ -7,11 +7,12 @@
  * IndexedDB is a change inside this file only; nothing else touches localStorage directly.
  */
 
-import { DAYS, exercisesForDay } from './program.js';
+import { DAYS, exercisesForDay, getExercise } from './program.js';
 
 const KEY = 'workout.v1';
 const BACKUP_KEY = 'workout.v1.pre-v2';
-const SCHEMA_VERSION = 2;
+const BACKUP_KEY_V3 = 'workout.v1.pre-v3';
+const SCHEMA_VERSION = 3;
 
 /** Local (not UTC) YYYY-MM-DD. Using UTC here would roll the date over mid-evening in IST. */
 export function todayISO(d = new Date()) {
@@ -166,6 +167,51 @@ function repairV2(sessions) {
   return sessions;
 }
 
+/**
+ * What an untagged entry was actually performed as.
+ *
+ * Before 24 Sep nothing stamped `performedAs`, so 24 slots hold entries with no variant identity.
+ * `historyFor` used to keep those entries for every variant, which meant a swap inherited a
+ * different machine's loads. Replayed against the real backup that produced, among others:
+ *
+ *   Barbell Curl       compared a 50 kg EZ-bar to a 30 kg barbell -> "Stalled 3 sessions"
+ *   DB Curl            mixed a 60 kg EZ-bar with 13.6 kg dumbbells -> "2 weeks off this lift"
+ *   Seated Leg Curl    compared a 39 kg lying curl to a 15 kg seated curl -> "Stalled"
+ *   Pec Deck Fly       suggested off a Machine Chest Press at 59-66 kg
+ *
+ * So it was not merely failing to adjust on a swap — it was inventing stalls and layoffs and
+ * prescribing deloads off them.
+ *
+ * The rule is the program's own name for the slot, because the v2 migration already split the
+ * four genuinely mixed slots and whatever remains untagged was one exercise throughout. ONE
+ * documented exception, below: the athlete's note of 2 Sep reads "In assited oullup lower the
+ * weight the better", and 27.5-46 kg of ADDED bodyweight is not a pull-up anyone does, so those
+ * entries are assisted-machine work and are filed as such.
+ */
+const UNTAGGED_AS = { 'pull-up': 'Assisted Pull-up' };
+
+/**
+ * Stamp every untagged entry with the variant it was performed as.
+ *
+ * Idempotent: an entry that already carries a tag is never touched, so re-running changes
+ * nothing. Once this has run, `historyFor` can match strictly — which is the actual fix.
+ */
+function repairV3(sessions) {
+  let stamped = 0;
+  for (const s of sessions) {
+    for (const entry of s.entries || []) {
+      if (entry.performedAs) continue;
+      const ex = getExercise(entry.exerciseId);
+      const name = UNTAGGED_AS[entry.exerciseId] || ex?.name;
+      if (!name) continue;
+      entry.performedAs = name;
+      stamped += 1;
+    }
+  }
+  if (stamped) console.info(`Migration v3: tagged ${stamped} entries with the variant performed.`);
+  return sessions;
+}
+
 let state = load();
 
 function load() {
@@ -221,7 +267,15 @@ function migrate(data) {
       if (!localStorage.getItem(BACKUP_KEY)) localStorage.setItem(BACKUP_KEY, JSON.stringify(data));
     } catch { /* quota — the repair still runs, it just can't be rolled back */ }
   }
+  // The v3 repair gets its own backup key: it rewrites entries the v2 pass had already settled,
+  // so rolling back to pre-v2 is not the same thing as rolling back to pre-v3.
+  if ((data.schemaVersion || 1) < 3 && merged.sessions.length) {
+    try {
+      if (!localStorage.getItem(BACKUP_KEY_V3)) localStorage.setItem(BACKUP_KEY_V3, JSON.stringify(data));
+    } catch { /* quota — the repair still runs, it just can't be rolled back */ }
+  }
   merged.sessions = repairV2(merged.sessions);
+  merged.sessions = repairV3(merged.sessions);
   if ((data.schemaVersion || 1) < 2) {
     for (const [id, reading] of Object.entries(READING_NOTES)) {
       if (!merged.exerciseConfig[id]) merged.exerciseConfig[id] = { reading };
@@ -385,18 +439,27 @@ export function sessionOnDate(iso) {
  * This is the input to the progression engine and every chart.
  */
 export function historyFor(exerciseId, variant = null) {
-  const out = [];
+  const found = [];
   for (const s of [...state.sessions].sort((a, b) => a.date.localeCompare(b.date))) {
     const entry = s.entries.find((e) => e.exerciseId === exerciseId);
-    if (!entry) continue;
+    if (entry) found.push([s, entry]);
+  }
+  // Be strict only when there is something to be strict about. If no entry in this slot carries
+  // a variant tag, the slot has only ever held one exercise and filtering by name would throw the
+  // whole lift away. The moment ONE entry is tagged, the slot is known to be mixed and untagged
+  // entries can no longer be assumed to belong to the variant being asked for.
+  const anyTagged = found.some(([, e]) => e.performedAs);
+
+  const out = [];
+  for (const [s, entry] of found) {
     // A slot can hold two different exercises across time — swap Barbell Bench for Dumbbell Bench
     // and both land here. Comparing reps across them is meaningless, so once a variant is asked
-    // for, entries tagged as a DIFFERENT one are dropped.
+    // for, entries performed as a DIFFERENT one are dropped.
     //
-    // Untagged entries are kept deliberately. Only genuinely mixed slots were tagged by the v2
-    // migration; everywhere else the absence of a tag means the slot has always held one exercise,
-    // and excluding those would throw away every session logged before tagging existed.
-    if (variant && entry.performedAs && entry.performedAs !== variant) continue;
+    // STRICTLY, including untagged entries. The old rule kept untagged ones for every variant,
+    // which is how a Pec Deck Fly came to be prescribed off a Machine Chest Press. The v3
+    // migration stamps every entry, so after it has run there is nothing left to keep.
+    if (variant && anyTagged && entry.performedAs !== variant) continue;
     // A set counts as performed when it has reps. The ✓ tick is a convenience that starts
     // the rest timer — it was never meant to gate whether the set happened, and treating it
     // that way silently discarded 16 of 19 logged sets.

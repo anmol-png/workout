@@ -25,8 +25,20 @@ export const MUSCLE_LABELS = {
 
 /** Weekly hard-set targets from program/00-Program-Overview.md. Used as the chart's target band. */
 export const VOLUME_TARGETS = {
-  quads: [10, 20], hamstrings: [10, 20], glutes: [10, 20], calves: [6, 12],
-  chest: [10, 20], back: [10, 20], sideDelts: [8, 16], rearDelts: [6, 12],
+  quads: [10, 20], hamstrings: [10, 20], calves: [6, 12],
+  // The glute band is lower than the others on purpose. The program carries no direct glute
+  // isolation any more: the hip thrust and the Bulgarian split squat were prescribed for five
+  // months and performed zero times out of 32 sessions, so they were retired rather than kept as
+  // decoration. What remains is the squat, the leg press and the RDL — which is real glute work,
+  // but it is not 10 sets of it, and a band nothing can satisfy is not a target, it is a warning
+  // light that is always on.
+  glutes: [6, 16],
+  chest: [10, 20], back: [10, 20], rearDelts: [6, 12],
+  // Side delts sit at the low end deliberately. The shoulder was injured in September and the
+  // overhead press is the lift that regressed afterwards (18 kg x 12 @ RPE 8 on 4 Dec, x 7 @ RPE
+  // 10 ten days later). Six direct sets across two days, plus the spillover from every press, is
+  // what that joint gets until it has been pain-free for a block. The Arms day is there to add to.
+  sideDelts: [6, 16],
   // Arms and front delts carry heavy spillover from every press and pull, so their bands sit
   // higher than their direct-set count would suggest — 8 direct sets lands near 16 counted.
   frontDelts: [4, 14], biceps: [8, 18], triceps: [8, 18], core: [3, 10],
@@ -41,12 +53,22 @@ export const INCREMENT = {
   BODYWEIGHT: 2.5,   // added via dip belt
 };
 
+/**
+ * The week.
+ *
+ * Three scheduled days, not five. This is the single change the logs most demanded: across 32
+ * sessions the attendance rate is three a week, and a five-day split attended three days a week
+ * delivered 4 weekly sets to the quads and 15 to the triceps. Layout is not the lever — a
+ * volume-equated meta-analysis (Ramos-Campo 2024, 14 studies) finds split and full-body routines
+ * indistinguishable — but DISTRIBUTION is, and three days is the only shape that gets every
+ * muscle trained twice on the attendance that actually happens.
+ *
+ * A missed session now costs a third of a muscle's week instead of all of it.
+ */
 export const DAYS = [
-  { key: 'legs',  name: 'Legs',  code: 'LEGS',  subtitle: 'Quad-dominant · Squat anchor',   weekday: 1, doc: '03-Legs.md'  },
-  { key: 'push',  name: 'Push',  code: 'PUSH',  subtitle: 'Chest · Delts · Triceps',        weekday: 2, doc: '01-Push.md'  },
-  { key: 'pull',  name: 'Pull',  code: 'PULL',  subtitle: 'Back · Rear Delts · Biceps',     weekday: 3, doc: '02-Pull.md'  },
-  { key: 'lower', name: 'Lower', code: 'LOWER', subtitle: 'Hinge · Posterior · Unilateral', weekday: 5, doc: '05-Lower.md' },
-  { key: 'upper', name: 'Upper', code: 'UPPER', subtitle: 'Chest · Back · Delts · Arms',    weekday: 6, doc: '04-Upper.md' },
+  { key: 'fb-a', name: 'Legs & Push', code: 'A', subtitle: 'Squat · Bench · Quads · Delts', weekday: 1, doc: '01-Day-A.md' },
+  { key: 'fb-b', name: 'Legs & Pull', code: 'B', subtitle: 'Hinge · Pull-up · Hams · Back',  weekday: 3, doc: '02-Day-B.md' },
+  { key: 'fb-c', name: 'Upper',       code: 'C', subtitle: 'Chest · Back · Delts · Arms',    weekday: 6, doc: '03-Day-C.md' },
   // Optional extra — no fixed weekday. Arms and side delts are the cheapest muscles to add a
   // session for: small, fast-recovering, and they don't compete with leg recovery.
   { key: 'arms',  name: 'Arms & Core', code: 'ARMS', subtitle: 'Biceps · Triceps · Abs', weekday: null, optional: true },
@@ -63,172 +85,13 @@ export const DAYS = [
  * restSec applies after the set (or after the whole superset round).
  */
 export const EXERCISES = [
-  // ---------------------------------------------------------------- PUSH
+  // ------------------------------------- DAY A — LEGS & PUSH  (Monday)
+  //
+  // Squat and bench first while fresh, then the quad/ham machines, then delts and triceps.
+  // The squat is the anchor: it is the one lift in your log that has moved every block
+  // (59 -> 81.6 kg), and it is the reason quads finally get trained twice a week.
   {
-    id: 'bench-press', day: 'push', order: 'A', name: 'Barbell Bench Press',
-    muscles: { primary: ['chest'], secondary: ['triceps', 'frontDelts'] },
-    sets: 4, repRange: [5, 8], rpe: [7, 8], restSec: 165,
-    increment: INCREMENT.BARBELL, unit: 'barbell', startLoad: 50,
-    cues: [
-      'Shoulder blades back and DOWN, pinned to the bench.',
-      'Bar to lower chest/sternum, elbows ~45–60° from the torso.',
-      '2s down, drive up. Feet planted, slight upper-back arch.',
-      'Use safety pins or a spotter. Always.',
-    ],
-    substitutes: ['Dumbbell Bench Press', 'Machine Chest Press'],
-  },
-  {
-    id: 'incline-db-press', day: 'push', order: 'B', name: 'Incline DB Press (30°)',
-    muscles: { primary: ['chest'], secondary: ['frontDelts', 'triceps'] },
-    sets: 3, repRange: [8, 12], rpe: [8, 8], restSec: 120,
-    increment: INCREMENT.DUMBBELL, unit: 'dumbbell', startLoad: 25,
-    cues: [
-      '30° incline — steeper turns it into a shoulder press.',
-      'Control down to a real chest stretch. Don’t clang at the top.',
-    ],
-    substitutes: ['Incline Barbell Press', 'Incline Machine Press'],
-  },
-  {
-    id: 'db-shoulder-press', day: 'push', order: 'C', name: 'Seated DB Shoulder Press',
-    muscles: { primary: ['frontDelts', 'sideDelts'], secondary: ['triceps'] },
-    sets: 3, repRange: [8, 12], rpe: [8, 8], restSec: 90,
-    increment: INCREMENT.DUMBBELL, unit: 'dumbbell', startLoad: 15,
-    cues: [
-      'Press slightly in front of the head, never behind.',
-      'Lower to ~shoulder height. Ribs down — don’t arch to finish.',
-    ],
-    substitutes: ['Machine Shoulder Press', 'Standing Barbell OHP'],
-  },
-  {
-    id: 'cable-lateral-raise', day: 'push', order: 'D1', supersetGroup: 'D', name: 'Cable Lateral Raise',
-    muscles: { primary: ['sideDelts'], secondary: [] },
-    sets: 3, repRange: [12, 20], rpe: [9, 9], restSec: 20,
-    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 7.5,
-    cues: [
-      'Lead with the elbow. Raise to shoulder height, no higher.',
-      'Cable keeps tension at the bottom where dumbbells have none.',
-      'If you’re swinging, go lighter.',
-    ],
-    substitutes: ['DB Lateral Raise', 'Machine Lateral Raise'],
-  },
-  {
-    id: 'overhead-triceps-ext', day: 'push', order: 'D2', supersetGroup: 'D', name: 'Overhead Rope Triceps Ext',
-    muscles: { primary: ['triceps'], secondary: [] },
-    sets: 3, repRange: [10, 15], rpe: [9, 9], restSec: 85,
-    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 17.5,
-    cues: [
-      'Overhead = the only position that stretches the long head.',
-      'Elbows forward and fixed. Deep stretch, full lockout.',
-    ],
-    substitutes: ['EZ-Bar Skullcrusher', 'DB Overhead Extension'],
-  },
-  {
-    id: 'triceps-pushdown', day: 'push', order: 'E', name: 'Cable Triceps Pushdown',
-    muscles: { primary: ['triceps'], secondary: [] },
-    sets: 2, repRange: [12, 15], rpe: [9, 10], restSec: 60,
-    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 25,
-    cues: [
-      'Upper arms pinned to your sides. Full lockout.',
-      'Zero risk here — take the last set to true failure.',
-    ],
-    substitutes: ['Bench Dips', 'Single-arm Pushdown'],
-  },
-
-  // ---------------------------------------------------------------- PULL
-  {
-    id: 'pull-up', day: 'pull', order: 'A', name: 'Weighted Pull-up',
-    muscles: { primary: ['back'], secondary: ['biceps'] },
-    sets: 4, repRange: [5, 8], rpe: [8, 8], restSec: 150,
-    increment: INCREMENT.BODYWEIGHT, unit: 'bodyweight', startLoad: 0,
-    cues: [
-      'Full dead hang each rep. Drive elbows down toward the ribs.',
-      'No kipping. 2s descent.',
-      'Under 6 clean reps? Swap to Lat Pulldown 4×8–12.',
-    ],
-    substitutes: ['Lat Pulldown', 'Assisted Pull-up'],
-  },
-  {
-    id: 'barbell-row', day: 'pull', order: 'B', name: 'Barbell Row',
-    muscles: { primary: ['back'], secondary: ['rearDelts', 'biceps'] },
-    sets: 3, repRange: [8, 12], rpe: [8, 8], restSec: 120,
-    increment: INCREMENT.BARBELL, unit: 'barbell', startLoad: 45,
-    cues: [
-      'Hinge ~45°, back FLAT, brace hard.',
-      'Bar to lower ribs. Elbows back, squeeze the blades.',
-      'If your torso angle changes mid-set, it’s too heavy.',
-    ],
-    substitutes: ['Chest-Supported Row', 'Pendlay Row', 'Single-arm DB Row'],
-  },
-  {
-    id: 'seated-cable-row', day: 'pull', order: 'C', name: 'Seated Cable Row (neutral)',
-    muscles: { primary: ['back'], secondary: ['rearDelts', 'biceps'] },
-    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 90,
-    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 50,
-    cues: [
-      'Let the shoulder blades protract fully at the front — real stretch.',
-      'Don’t lean back past vertical to finish the rep.',
-    ],
-    substitutes: ['Chest-Supported Machine Row', 'Single-arm Cable Row'],
-  },
-  {
-    id: 'reverse-pec-deck', day: 'pull', order: 'D1', supersetGroup: 'D', name: 'Reverse Pec Deck',
-    muscles: { primary: ['rearDelts'], secondary: [] },
-    sets: 3, repRange: [15, 20], rpe: [9, 9], restSec: 20,
-    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 20,
-    cues: [
-      'Pull with the ELBOWS, not the hands. Slight fixed arm bend.',
-      'Feel it in your traps? Go lighter.',
-      'Best shoulder insurance against all the pressing.',
-    ],
-    substitutes: ['Face Pull', 'Bent-over DB Reverse Fly'],
-  },
-  {
-    id: 'incline-db-curl', day: 'pull', order: 'D2', supersetGroup: 'D', name: 'Incline DB Curl',
-    muscles: { primary: ['biceps'], secondary: [] },
-    sets: 3, repRange: [8, 12], rpe: [9, 9], restSec: 85,
-    increment: INCREMENT.DUMBBELL, unit: 'dumbbell', startLoad: 12,
-    cues: [
-      'Incline puts the upper arm behind the torso = biceps under stretch.',
-      'Elbows stay back. Full extension at the bottom — that’s the point.',
-    ],
-    substitutes: ['DB Curl', 'Cable Curl'],
-  },
-  {
-    id: 'hammer-curl', day: 'pull', order: 'E', name: 'Cable Rope Hammer Curl',
-    muscles: { primary: ['biceps'], secondary: [] },
-    sets: 2, repRange: [12, 15], rpe: [9, 9], restSec: 60,
-    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 22.5,
-    cues: [
-      'Neutral grip hits the brachialis — sits under the biceps and pushes it up.',
-      'Elbows fixed at your sides. No swinging.',
-    ],
-    substitutes: ['DB Hammer Curl'],
-  },
-
-  // ---------------------------------------------------------------- LEGS
-  {
-    id: 'hang-power-clean', day: 'legs', order: 'A', name: 'Hang Power Clean',
-    // Counted as SECONDARY only, and deliberately. Five sets of three at RPE 6–7 is fifteen
-    // submaximal explosive reps — real posterior-chain stimulus, but nowhere near what five hard
-    // sets of RDLs do. Counting it as primary would inflate the hamstring and glute totals into
-    // the top of their bands on paper while changing almost nothing in the gym, which is exactly
-    // the kind of self-deception the volume chart exists to prevent.
-    muscles: { primary: [], secondary: ['hamstrings', 'glutes', 'quads'] },
-    sets: 5, repRange: [3, 3], rpe: [6, 7], restSec: 150,
-    increment: INCREMENT.BARBELL, unit: 'barbell', startLoad: 40,
-    cues: [
-      'A POWER lift, not a strength lift. It is never taken near failure — the moment bar speed',
-      'drops, the set is over, because slow reps train the opposite of what this is for.',
-      'From the HANG: bar at mid-thigh, chest over the bar, shoulders back.',
-      'Violently extend hips, knees and ankles. The arms do not pull — they only guide.',
-      'Catch in a QUARTER squat with the elbows whipped through and high. Not a full front squat.',
-      'Three reps a set, five sets. Light enough that every rep looks identical.',
-      'Stop the day you cannot keep the bar path vertical — that is the real progression signal.',
-    ],
-    substitutes: ['Hang Power Snatch', 'Kettlebell Swing', 'Dumbbell Hang Clean', 'Trap-Bar Deadlift'],
-  },
-  {
-    id: 'back-squat', day: 'legs', order: 'B', name: 'Barbell Back Squat',
+    id: 'back-squat', day: 'fb-a', order: 'A', name: 'Barbell Back Squat',
     muscles: { primary: ['quads'], secondary: ['glutes', 'hamstrings', 'core'] },
     sets: 4, repRange: [5, 8], rpe: [7, 8], restSec: 180,
     increment: INCREMENT.BARBELL, unit: 'barbell', startLoad: 45,
@@ -241,9 +104,84 @@ export const EXERCISES = [
     substitutes: ['Front Squat', 'Hack Squat', 'Safety Bar Squat'],
   },
   {
-    id: 'rdl', day: 'legs', order: 'C', name: 'Romanian Deadlift',
-    muscles: { primary: ['hamstrings'], secondary: ['glutes', 'back'] },
-    sets: 3, repRange: [8, 12], rpe: [8, 8], restSec: 120,
+    id: 'bench-press', day: 'fb-a', order: 'B', name: 'Barbell Bench Press',
+    muscles: { primary: ['chest'], secondary: ['triceps', 'frontDelts'] },
+    sets: 4, repRange: [5, 8], rpe: [7, 8], restSec: 165,
+    increment: INCREMENT.BARBELL, unit: 'barbell', startLoad: 50,
+    cues: [
+      'Shoulder blades back and DOWN, pinned to the bench.',
+      'Bar to lower chest/sternum, elbows ~45–60° from the torso.',
+      '2s down, drive up. Feet planted, slight upper-back arch.',
+      'Use safety pins or a spotter. Always.',
+    ],
+    substitutes: ['Dumbbell Bench Press', 'Machine Chest Press'],
+  },
+  {
+    id: 'leg-press', day: 'fb-a', order: 'C', name: 'Leg Press',
+    muscles: { primary: ['quads'], secondary: ['glutes'] },
+    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 90,
+    increment: INCREMENT.LEGPRESS, unit: 'machine', startLoad: 100,
+    cues: [
+      'Feet shoulder-width, mid-platform.',
+      'Lower to ~90° — or stop before the lower back rounds off the pad.',
+      'FULL range. Quarter reps with more plates is how this exercise gets wasted.',
+      'Machines vary wildly — chase the RPE, not the number.',
+    ],
+    substitutes: ['Hack Squat', 'Pendulum Squat', 'Walking Lunges', 'Bulgarian Split Squat'],
+  },
+  {
+    id: 'seated-leg-curl', day: 'fb-a', order: 'D', name: 'Seated Leg Curl',
+    muscles: { primary: ['hamstrings'], secondary: [] },
+    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 20,
+    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
+    cues: [
+      'Seated (hip flexed) = more hamstring stretch than lying. Evidence favours it.',
+      'Squeeze hard, SLOW 2–3s release. Hips stay down.',
+    ],
+    substitutes: ['Lying Leg Curl', 'Nordic Curl'],
+  },
+  {
+    id: 'db-shoulder-press', day: 'fb-a', order: 'E', name: 'Seated DB Shoulder Press',
+    muscles: { primary: ['frontDelts', 'sideDelts'], secondary: ['triceps'] },
+    sets: 3, repRange: [8, 12], rpe: [7, 8], restSec: 90,
+    increment: INCREMENT.DUMBBELL, unit: 'dumbbell', startLoad: 15,
+    cues: [
+      'Press slightly in front of the head, never behind.',
+      'Lower to ~shoulder height. Ribs down — don’t arch to finish.',
+    ],
+    substitutes: ['Machine Shoulder Press', 'Standing Barbell OHP'],
+  },
+  {
+    id: 'standing-calf-raise', day: 'fb-a', order: 'F1', supersetGroup: 'F', name: 'Standing Calf Raise',
+    muscles: { primary: ['calves'], secondary: [] },
+    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 75,
+    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
+    cues: [
+      'Tempo IS the exercise: 2s stretch at the bottom, 1s pause at the top.',
+      'Straight knee = gastrocnemius. Full range. No bouncing.',
+    ],
+    substitutes: ['Smith Machine Calf Raise', 'Leg Press Calf Raise'],
+  },
+  {
+    id: 'triceps-pushdown', day: 'fb-a', order: 'F2', supersetGroup: 'F', name: 'Cable Triceps Pushdown',
+    muscles: { primary: ['triceps'], secondary: [] },
+    sets: 2, repRange: [12, 15], rpe: [8, 9], restSec: 60,
+    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 25,
+    cues: [
+      'Upper arms pinned to your sides. Full lockout.',
+      'Zero risk here — take the last set to true failure.',
+    ],
+    substitutes: ['Bench Dips', 'Single-arm Pushdown', 'Overhead Rope Triceps Ext'],
+  },
+  // ---------------------------------- DAY B — LEGS & PULL  (Wednesday)
+  //
+  // The hinge and the pull. Leg extension and lying leg curl are the SECOND quad and hamstring
+  // session of the week — the whole point of the rebuild. Rear delts live here because this is
+  // the only day they do not compete with a press.
+  {
+    id: 'rdl', day: 'fb-b', order: 'A', name: 'Romanian Deadlift',
+    muscles: { primary: ['hamstrings', 'glutes'], secondary: ['back'] },
+    sets: 3, repRange: [8, 12], rpe: [7, 8], restSec: 120,
     increment: INCREMENT.BARBELL, unit: 'barbell', startLoad: 50,
     cues: [
       'SOFT knees, not bent. This is a hinge, not a squat.',
@@ -254,68 +192,91 @@ export const EXERCISES = [
     substitutes: ['Conventional Deadlift', 'Trap-Bar Deadlift', 'Dumbbell RDL', 'Good Morning', '45° Back Extension'],
   },
   {
-    id: 'leg-press', day: 'legs', order: 'D', name: 'Leg Press',
-    muscles: { primary: ['quads'], secondary: ['glutes'] },
-    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 90,
-    increment: INCREMENT.LEGPRESS, unit: 'machine', startLoad: 100,
-    cues: [
-      'Feet shoulder-width, mid-platform.',
-      'Lower to ~90° — or stop before the lower back rounds off the pad.',
-      'FULL range. Quarter reps with more plates is how this exercise gets wasted.',
-      'Machines vary wildly — chase the RPE, not the number.',
-    ],
-    substitutes: ['Hack Squat', 'Pendulum Squat', 'Walking Lunges'],
-  },
-  {
-    id: 'seated-leg-curl', day: 'legs', order: 'E1', supersetGroup: 'D', name: 'Seated Leg Curl',
-    muscles: { primary: ['hamstrings'], secondary: [] },
-    sets: 3, repRange: [10, 15], rpe: [9, 9], restSec: 20,
-    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
-    cues: [
-      'Seated (hip flexed) = more hamstring stretch than lying. Evidence favours it.',
-      'Squeeze hard, SLOW 2–3s release. Hips stay down.',
-    ],
-    substitutes: ['Lying Leg Curl', 'Nordic Curl'],
-  },
-  {
-    id: 'standing-calf-raise', day: 'legs', order: 'E2', supersetGroup: 'D', name: 'Standing Calf Raise',
-    muscles: { primary: ['calves'], secondary: [] },
-    sets: 3, repRange: [10, 15], rpe: [9, 9], restSec: 75,
-    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
-    cues: [
-      'Tempo IS the exercise: 2s stretch at the bottom, 1s pause at the top.',
-      'Straight knee = gastrocnemius. Full range. No bouncing.',
-    ],
-    substitutes: ['Smith Machine Calf Raise', 'Leg Press Calf Raise'],
-  },
-  {
-    id: 'legs-finisher', day: 'legs', order: 'F', name: 'Finisher: Sled / Bike', isFinisher: true,
-    muscles: { primary: [], secondary: [] },
-    sets: 1, repRange: [1, 1], rpe: [6, 7], restSec: 0,
-    increment: 0, unit: 'none', startLoad: null,
-    cues: [
-      'Sled: 6 lengths, push down / drag back, walk back as rest.',
-      'No sled: bike 6 × 20s hard / 40s easy.',
-      'Concentric-only = near-zero recovery cost. 5 minutes, not more.',
-    ],
-    substitutes: ['Bike Intervals', 'Incline Treadmill'],
-  },
-
-  // ---------------------------------------------------------------- UPPER
-  {
-    id: 'weighted-dip', day: 'upper', order: 'A', name: 'Weighted Dip',
-    muscles: { primary: ['chest', 'triceps'], secondary: ['frontDelts'] },
-    sets: 3, repRange: [6, 10], rpe: [8, 8], restSec: 120,
+    id: 'pull-up', day: 'fb-b', order: 'B', name: 'Weighted Pull-up',
+    muscles: { primary: ['back'], secondary: ['biceps'] },
+    sets: 3, repRange: [5, 8], rpe: [8, 8], restSec: 150,
     increment: INCREMENT.BODYWEIGHT, unit: 'bodyweight', startLoad: 0,
     cues: [
-      'Lean forward 15–30° to bias the chest.',
-      'Elbows track back, not flared. Stop at upper-arm-parallel.',
-      'Shoulders unhappy? Swap to Incline Barbell Press 3×6–10.',
+      'Full dead hang each rep. Drive elbows down toward the ribs.',
+      'No kipping. 2s descent.',
+      'Under 6 clean reps? Swap to Lat Pulldown 4×8–12.',
     ],
-    substitutes: ['Incline Barbell Press', 'Incline DB Press', 'Assisted Dip'],
+    substitutes: ['Lat Pulldown', 'Assisted Pull-up'],
   },
   {
-    id: 'lat-pulldown', day: 'upper', order: 'B', name: 'Lat Pulldown (wide pronated)',
+    id: 'leg-extension', day: 'fb-b', order: 'C1', supersetGroup: 'C', name: 'Leg Extension',
+    muscles: { primary: ['quads'], secondary: [] },
+    sets: 3, repRange: [12, 15], rpe: [8, 9], restSec: 75,
+    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
+    cues: [
+      'The only exercise here that targets rectus femoris — squats leave it partly shortened.',
+      'Hard 1s squeeze at full extension. Controlled negative, no slamming.',
+      'Knees complaining? Lighter and slower, don’t drop it.',
+    ],
+    substitutes: ['Hack Squat', 'Sissy Squat'],
+  },
+  {
+    id: 'lying-leg-curl', day: 'fb-b', order: 'C2', supersetGroup: 'C', name: 'Lying Leg Curl',
+    muscles: { primary: ['hamstrings'], secondary: [] },
+    sets: 3, repRange: [8, 12], rpe: [8, 9], restSec: 90,
+    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
+    cues: [
+      'Lying (hip extended) emphasizes a different part than Wednesday’s seated curl.',
+      'Hips stay DOWN on the pad. Slow 2–3s negative — that’s the injury-proofing part.',
+    ],
+    substitutes: ['Seated Leg Curl', 'Nordic Curl'],
+  },
+  {
+    id: 'seated-cable-row', day: 'fb-b', order: 'D', name: 'Seated Cable Row (neutral)',
+    muscles: { primary: ['back'], secondary: ['rearDelts', 'biceps'] },
+    sets: 3, repRange: [10, 15], rpe: [8, 8], restSec: 90,
+    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 50,
+    cues: [
+      'Let the shoulder blades protract fully at the front — real stretch.',
+      'Don’t lean back past vertical to finish the rep.',
+    ],
+    substitutes: ['Chest-Supported Machine Row', 'Single-arm Cable Row', 'Barbell Row'],
+  },
+  {
+    id: 'reverse-pec-deck', day: 'fb-b', order: 'E1', supersetGroup: 'E', name: 'Reverse Pec Deck',
+    muscles: { primary: ['rearDelts'], secondary: [] },
+    sets: 3, repRange: [15, 20], rpe: [8, 9], restSec: 20,
+    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 20,
+    cues: [
+      'Pull with the ELBOWS, not the hands. Slight fixed arm bend.',
+      'Feel it in your traps? Go lighter.',
+      'Best shoulder insurance against all the pressing.',
+    ],
+    substitutes: ['Face Pull', 'Bent-over DB Reverse Fly'],
+  },
+  {
+    id: 'incline-db-curl', day: 'fb-b', order: 'E2', supersetGroup: 'E', name: 'Incline DB Curl',
+    muscles: { primary: ['biceps'], secondary: [] },
+    sets: 2, repRange: [8, 12], rpe: [8, 9], restSec: 85,
+    increment: INCREMENT.DUMBBELL, unit: 'dumbbell', startLoad: 12,
+    cues: [
+      'Incline puts the upper arm behind the torso = biceps under stretch.',
+      'Elbows stay back. Full extension at the bottom — that’s the point.',
+    ],
+    substitutes: ['DB Curl', 'Cable Curl', 'Cable Rope Hammer Curl'],
+  },
+  // ----------------------------------------- DAY C — UPPER  (Saturday)
+  //
+  // No barbell legs at all, so it never interferes with Monday. Chest and back get their second
+  // session, arms get their direct work, and calves get their second session at the end.
+  {
+    id: 'incline-db-press', day: 'fb-c', order: 'A', name: 'Incline DB Press (30°)',
+    muscles: { primary: ['chest'], secondary: ['frontDelts', 'triceps'] },
+    sets: 3, repRange: [8, 12], rpe: [7, 8], restSec: 120,
+    increment: INCREMENT.DUMBBELL, unit: 'dumbbell', startLoad: 25,
+    cues: [
+      '30° incline — steeper turns it into a shoulder press.',
+      'Control down to a real chest stretch. Don’t clang at the top.',
+    ],
+    substitutes: ['Incline Barbell Press', 'Incline Machine Press', 'Weighted Dip'],
+  },
+  {
+    id: 'lat-pulldown', day: 'fb-c', order: 'B', name: 'Lat Pulldown (wide pronated)',
     muscles: { primary: ['back'], secondary: ['biceps'] },
     sets: 3, repRange: [8, 12], rpe: [8, 8], restSec: 120,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 30,
@@ -326,9 +287,9 @@ export const EXERCISES = [
     substitutes: ['Neutral-grip Pulldown', 'Pull-up'],
   },
   {
-    id: 'machine-chest-press', day: 'upper', order: 'C1', supersetGroup: 'C', name: 'Machine Chest Press',
+    id: 'machine-chest-press', day: 'fb-c', order: 'C1', supersetGroup: 'C', name: 'Machine Chest Press',
     muscles: { primary: ['chest'], secondary: ['triceps', 'frontDelts'] },
-    sets: 3, repRange: [10, 15], rpe: [9, 9], restSec: 20,
+    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 20,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 45,
     cues: [
       'Stabilized = all the effort goes to the chest, and RPE 9 is safe with no spotter.',
@@ -337,7 +298,7 @@ export const EXERCISES = [
     substitutes: ['Pec Deck Fly', 'Cable Fly'],
   },
   {
-    id: 'chest-supported-row', day: 'upper', order: 'C2', supersetGroup: 'C', name: 'Chest-Supported Row',
+    id: 'chest-supported-row', day: 'fb-c', order: 'C2', supersetGroup: 'C', name: 'Chest-Supported Row',
     muscles: { primary: ['back'], secondary: ['rearDelts', 'biceps'] },
     sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 90,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 36,
@@ -348,9 +309,9 @@ export const EXERCISES = [
     substitutes: ['Single-arm High Row', 'Chest-Supported High Row', 'T-Bar Row', 'Seal Row', 'Machine Row', 'Single-arm Cable Row'],
   },
   {
-    id: 'db-lateral-raise', day: 'upper', order: 'D1', supersetGroup: 'D', name: 'DB Lateral Raise',
+    id: 'db-lateral-raise', day: 'fb-c', order: 'D1', supersetGroup: 'D', name: 'DB Lateral Raise',
     muscles: { primary: ['sideDelts'], secondary: [] },
-    sets: 3, repRange: [12, 20], rpe: [9, 9], restSec: 15,
+    sets: 3, repRange: [12, 20], rpe: [8, 9], restSec: 15,
     increment: INCREMENT.DUMBBELL, unit: 'dumbbell', startLoad: 9,
     cues: [
       'Lead with the elbow, stop at shoulder height. Slow negative.',
@@ -359,24 +320,24 @@ export const EXERCISES = [
     substitutes: ['Cable Lateral Raise', 'Machine Lateral Raise'],
   },
   {
-    id: 'ez-bar-curl', day: 'upper', order: 'D2', supersetGroup: 'D', name: 'EZ-Bar Curl',
+    id: 'ez-bar-curl', day: 'fb-c', order: 'D2', supersetGroup: 'D', name: 'EZ-Bar Curl',
     muscles: { primary: ['biceps'], secondary: [] },
     // 2 sets, not 3: the biceps already take ~10 sets/week between Pull's direct work and the
     // spillover from every row and pulldown. Arms don't need a third set here more than legs
     // need the recovery.
-    sets: 2, repRange: [10, 15], rpe: [9, 9], restSec: 15,
+    sets: 2, repRange: [10, 15], rpe: [8, 9], restSec: 15,
     increment: INCREMENT.BARBELL, unit: 'barbell', startLoad: 27.5,
     cues: [
       'Angled grip spares the wrists and lets you load heavier than DB curls.',
       'Elbows pinned. No leaning back. Full extension.',
     ],
-    substitutes: ['Barbell Curl', 'Cable Curl'],
+    substitutes: ['Barbell Curl', 'Cable Curl', 'Cable Rope Hammer Curl'],
   },
   {
-    id: 'cable-overhead-ext', day: 'upper', order: 'D3', supersetGroup: 'D', name: 'Cable Overhead Triceps Ext',
+    id: 'cable-overhead-ext', day: 'fb-c', order: 'D3', supersetGroup: 'D', name: 'Cable Overhead Triceps Ext',
     muscles: { primary: ['triceps'], secondary: [] },
     // 2 sets — same reasoning as the curl. The dip above is already a primary triceps movement.
-    sets: 2, repRange: [10, 15], rpe: [9, 9], restSec: 90,
+    sets: 2, repRange: [10, 15], rpe: [8, 9], restSec: 90,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 17.5,
     cues: [
       'Long head is the largest of the three — worth hitting twice a week.',
@@ -384,62 +345,10 @@ export const EXERCISES = [
     ],
     substitutes: ['EZ-Bar Skullcrusher', 'DB Overhead Extension'],
   },
-
-  // ---------------------------------------------------------------- LOWER
   {
-    id: 'hip-thrust', day: 'lower', order: 'A', name: 'Barbell Hip Thrust',
-    muscles: { primary: ['glutes'], secondary: ['hamstrings'] },
-    sets: 4, repRange: [8, 12], rpe: [8, 8], restSec: 120,
-    increment: INCREMENT.BARBELL * 2, unit: 'barbell', startLoad: 60,
-    cues: [
-      'Bench at the bottom of the shoulder blades. Use a bar pad.',
-      'Chin tucked, RIBS DOWN — do not arch the lower back to finish.',
-      'Drive through the heels, squeeze hard at lockout for a beat.',
-      'Chosen over deadlift: near-max glute load, almost no spinal cost.',
-    ],
-    substitutes: ['Trap-Bar Deadlift', 'Glute Bridge Machine', 'Single-leg Hip Thrust'],
-  },
-  {
-    id: 'bulgarian-split-squat', day: 'lower', order: 'B', name: 'Bulgarian Split Squat',
-    muscles: { primary: ['quads', 'glutes'], secondary: ['core'] },
-    sets: 3, repRange: [8, 12], rpe: [8, 8], restSec: 90,
-    increment: INCREMENT.DUMBBELL, unit: 'dumbbell', startLoad: 10,
-    perSide: true,
-    cues: [
-      'Front shin roughly VERTICAL at the bottom — set your foot far enough forward.',
-      'Rear leg is a kickstand, not a contributor. Torso leaned slightly forward.',
-      'Control the wobble rather than avoiding it — that’s the stabilizer training.',
-      'Log L and R. If one side fails 2+ reps earlier, do it first and match the strong side.',
-    ],
-    substitutes: ['Walking Lunges', 'Step-ups', 'Reverse Lunges'],
-  },
-  {
-    id: 'lying-leg-curl', day: 'lower', order: 'C', name: 'Lying Leg Curl',
-    muscles: { primary: ['hamstrings'], secondary: [] },
-    sets: 3, repRange: [8, 12], rpe: [9, 9], restSec: 90,
-    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
-    cues: [
-      'Lying (hip extended) emphasizes a different part than Wednesday’s seated curl.',
-      'Hips stay DOWN on the pad. Slow 2–3s negative — that’s the injury-proofing part.',
-    ],
-    substitutes: ['Seated Leg Curl', 'Nordic Curl'],
-  },
-  {
-    id: 'leg-extension', day: 'lower', order: 'D', name: 'Leg Extension',
-    muscles: { primary: ['quads'], secondary: [] },
-    sets: 3, repRange: [12, 15], rpe: [9, 9], restSec: 75,
-    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
-    cues: [
-      'The only exercise here that targets rectus femoris — squats leave it partly shortened.',
-      'Hard 1s squeeze at full extension. Controlled negative, no slamming.',
-      'Knees complaining? Lighter and slower, don’t drop it.',
-    ],
-    substitutes: ['Hack Squat', 'Sissy Squat'],
-  },
-  {
-    id: 'seated-calf-raise', day: 'lower', order: 'E1', supersetGroup: 'E', name: 'Seated Calf Raise',
+    id: 'seated-calf-raise', day: 'fb-c', order: 'E', name: 'Seated Calf Raise',
     muscles: { primary: ['calves'], secondary: [] },
-    sets: 3, repRange: [12, 20], rpe: [9, 9], restSec: 20,
+    sets: 3, repRange: [12, 20], rpe: [8, 9], restSec: 20,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
     cues: [
       'Bent knee = SOLEUS, the muscle under the gastroc. Only way to load it.',
@@ -447,35 +356,15 @@ export const EXERCISES = [
     ],
     substitutes: ['Leg Press Calf Raise (bent knee)'],
   },
-  {
-    id: 'hanging-leg-raise', day: 'lower', order: 'E2', supersetGroup: 'E', name: 'Hanging Leg Raise',
-    muscles: { primary: ['core'], secondary: [] },
-    sets: 3, repRange: [8, 15], rpe: [8, 9], restSec: 75,
-    increment: INCREMENT.BODYWEIGHT, unit: 'bodyweight', startLoad: 0,
-    cues: [
-      'CURL THE PELVIS toward the ribs — hip flexors lift legs, abs tilt the pelvis.',
-      'Swinging? Do knee raises until you’re stronger.',
-      'Compounds train the core isometrically; this is the only spinal flexion in the program.',
-    ],
-    substitutes: ['Cable Crunch', 'Hanging Knee Raise'],
-  },
-  {
-    id: 'lower-finisher', day: 'lower', order: 'F', name: 'Finisher: Sled / Bike', isFinisher: true,
-    muscles: { primary: [], secondary: [] },
-    sets: 1, repRange: [1, 1], rpe: [6, 7], restSec: 0,
-    increment: 0, unit: 'none', startLoad: null,
-    cues: [
-      'Backward sled drag biases quads and is easy on the knees.',
-      'No sled: bike 6 × 20s hard / 40s easy.',
-      '5 minutes. The lifting is the priority.',
-    ],
-    substitutes: ['Bike Intervals', 'Incline Treadmill'],
-  },
-  // ---------------------------------------------------------------- ARMS (optional extra)
+  // ------------------------------- ARMS & CORE  (optional 4th session)
+  //
+  // Trimmed from 26 sets to 17. At 26 it was the biggest day in the program, and because it is
+  // the one you reach for when you have a spare session, your triceps were getting 15 sets a week
+  // against 4 for your quads. It is a bonus day now, not a volume sink.
   {
     id: 'arms-close-grip-bench', day: 'arms', order: 'A', name: 'Close-Grip Bench Press',
     muscles: { primary: ['triceps'], secondary: ['chest', 'frontDelts'] },
-    sets: 3, repRange: [6, 10], rpe: [8, 8], restSec: 150,
+    sets: 3, repRange: [6, 10], rpe: [7, 8], restSec: 150,
     increment: INCREMENT.BARBELL, unit: 'barbell', startLoad: 40,
     cues: [
       'Hands roughly shoulder-width — NOT narrower, that just hurts the wrists.',
@@ -498,7 +387,7 @@ export const EXERCISES = [
   {
     id: 'arms-overhead-ext', day: 'arms', order: 'C1', supersetGroup: 'C', name: 'Overhead Rope Triceps Ext',
     muscles: { primary: ['triceps'], secondary: [] },
-    sets: 3, repRange: [10, 15], rpe: [9, 9], restSec: 20,
+    sets: 2, repRange: [10, 15], rpe: [8, 9], restSec: 20,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 17.5,
     cues: [
       'Overhead is the only position that fully stretches the long head.',
@@ -509,7 +398,7 @@ export const EXERCISES = [
   {
     id: 'arms-preacher-curl', day: 'arms', order: 'C2', supersetGroup: 'C', name: 'Preacher Curl',
     muscles: { primary: ['biceps'], secondary: [] },
-    sets: 3, repRange: [8, 12], rpe: [9, 9], restSec: 90,
+    sets: 2, repRange: [8, 12], rpe: [8, 9], restSec: 90,
     increment: INCREMENT.BARBELL, unit: 'barbell', startLoad: 20,
     cues: [
       'The pad kills the swing, so the biceps get the whole set — nothing else can help.',
@@ -521,7 +410,7 @@ export const EXERCISES = [
   {
     id: 'arms-pushdown', day: 'arms', order: 'D1', supersetGroup: 'D', name: 'Triceps Pushdown (rope)',
     muscles: { primary: ['triceps'], secondary: [] },
-    sets: 3, repRange: [10, 15], rpe: [9, 9], restSec: 20,
+    sets: 2, repRange: [10, 15], rpe: [8, 9], restSec: 20,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 25,
     cues: [
       'Third triceps movement, and the one that trains the SHORT head — the overhead extension',
@@ -533,7 +422,7 @@ export const EXERCISES = [
   {
     id: 'arms-hammer-curl', day: 'arms', order: 'D2', supersetGroup: 'D', name: 'Cable Rope Hammer Curl',
     muscles: { primary: ['biceps'], secondary: [] },
-    sets: 3, repRange: [10, 15], rpe: [9, 9], restSec: 90,
+    sets: 2, repRange: [10, 15], rpe: [8, 9], restSec: 90,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 22.5,
     cues: [
       'Neutral grip hits the brachialis, which sits under the biceps and pushes it up.',
@@ -542,21 +431,9 @@ export const EXERCISES = [
     substitutes: ['DB Hammer Curl'],
   },
   {
-    id: 'arms-leg-raise', day: 'arms', order: 'E1', supersetGroup: 'E', name: 'Hanging Leg Raise',
+    id: 'arms-cable-crunch', day: 'arms', order: 'E', name: 'Cable Crunch',
     muscles: { primary: ['core'], secondary: [] },
-    sets: 3, repRange: [8, 15], rpe: [8, 9], restSec: 20,
-    increment: INCREMENT.BODYWEIGHT, unit: 'bodyweight', startLoad: 0,
-    cues: [
-      'CURL THE PELVIS toward the ribs. If you only lift the legs, that is hip flexors, not abs.',
-      'Swinging means it is too hard — do knee raises until you can control it.',
-      'Once you clear 15 clean reps, hold a dumbbell between your feet.',
-    ],
-    substitutes: ['Hanging Knee Raise', 'Captain’s Chair Knee Raise', 'Lying Leg Raise'],
-  },
-  {
-    id: 'arms-cable-crunch', day: 'arms', order: 'E2', supersetGroup: 'E', name: 'Cable Crunch',
-    muscles: { primary: ['core'], secondary: [] },
-    sets: 3, repRange: [10, 15], rpe: [9, 9], restSec: 75,
+    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 75,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 25,
     cues: [
       'The ONLY ab exercise here that loads progressively — a stack means double progression works',
@@ -565,32 +442,7 @@ export const EXERCISES = [
     ],
     substitutes: ['Machine Crunch', 'Decline Sit-up', 'Weighted Crunch'],
   },
-  {
-    id: 'arms-ab-wheel', day: 'arms', order: 'F', name: 'Ab Wheel Rollout',
-    muscles: { primary: ['core'], secondary: ['back'] },
-    sets: 2, repRange: [8, 12], rpe: [8, 8], restSec: 60,
-    increment: INCREMENT.BODYWEIGHT, unit: 'bodyweight', startLoad: 0,
-    cues: [
-      'Anti-extension: the abs work to STOP your back arching. That transfers straight to squats',
-      'and deadlifts, which is the opposite of what a crunch gives you.',
-      'Ribs down, glutes squeezed. Roll only as far as you can go without the lower back sagging.',
-      'From the knees. Never let the hips lead.',
-    ],
-    substitutes: ['Barbell Rollout', 'Plank', 'Long-lever Plank', 'Side Plank', 'Hollow Body Hold'],
-  },
-
-  // ---------------------------------------------------------------- CARDIO & CORE (injury block)
-  //
-  // Every exercise here is chosen on ONE constraint: nothing may load the shoulder. That rules out
-  // more than expected — hanging leg raises put bodyweight through the joint in traction, the ab
-  // wheel is loaded shoulder flexion, and a cable crunch holds a rope overhead.
-  //
-  // Five movements, in an order with a reason: the two that need the most CONTROL come while you
-  // are fresh (A, C), the one that can be LOADED sits between them so the lower abs get a break
-  // (B), and the two that are held rather than counted come last (D, E) — an isometric has no
-  // technique left to ruin once you are tired.
-  //
-  // Every one has a demonstration video attached; see VIDEOS at the foot of this file.
+  // ---------------------------------------- CARDIO & CORE (injury block)
   {
     id: 'rec-leg-raise', day: 'recover', order: 'A', name: 'Lying Leg Raise',
     muscles: { primary: ['core'], secondary: [] },
@@ -684,6 +536,205 @@ export const EXERCISES = [
 ];
 
 /**
+ * Exercises no longer in the program, kept so their logged history stays readable.
+ *
+ * `getExercise` resolves these, so the History and Stats screens can still render a set
+ * logged against them; `exercisesForDay` never returns them, so they cannot be programmed.
+ * Deleting them outright would have orphaned real sets — Barbell Row, Weighted Dip, Cable
+ * Lateral Raise and the two rope extensions between them hold 30 logged sessions.
+ *
+ * The movements themselves are not lost: each one is a substitute on a surviving slot.
+ */
+const RETIRED_EXERCISES = [
+  // Dropped when the Arms day was rebuilt in September, before `performedAs` existed. Six logged
+  // sessions hang off these two ids, and without a definition here the v3 migration cannot tag
+  // them and History cannot name them.
+  {
+    id: 'arms-incline-curl', day: null, order: '-', retired: true, name: 'Incline DB Curl',
+    muscles: { primary: ['biceps'], secondary: [] },
+    sets: 3, repRange: [10, 12], rpe: [9, 9], restSec: 90,
+    increment: INCREMENT.DUMBBELL, unit: 'dumbbell', startLoad: 12,
+    cues: ['Incline puts the upper arm behind the torso = biceps under stretch.'],
+    substitutes: ['DB Curl', 'Cable Curl'],
+  },
+  {
+    id: 'arms-lateral-raise', day: null, order: '-', retired: true, name: 'Cable Lateral Raise',
+    muscles: { primary: ['sideDelts'], secondary: [] },
+    sets: 3, repRange: [12, 20], rpe: [9, 9], restSec: 60,
+    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 7.5,
+    cues: ['Lead with the elbow, not the hand. Stop at shoulder height.'],
+    substitutes: ['DB Lateral Raise', 'Machine Lateral Raise'],
+  },
+  {
+    id: 'hang-power-clean', day: null, order: '-', retired: true, name: 'Hang Power Clean',
+    // Counted as SECONDARY only, and deliberately. Five sets of three at RPE 6–7 is fifteen
+    // submaximal explosive reps — real posterior-chain stimulus, but nowhere near what five hard
+    // sets of RDLs do. Counting it as primary would inflate the hamstring and glute totals into
+    // the top of their bands on paper while changing almost nothing in the gym, which is exactly
+    // the kind of self-deception the volume chart exists to prevent.
+    muscles: { primary: [], secondary: ['hamstrings', 'glutes', 'quads'] },
+    sets: 5, repRange: [3, 3], rpe: [6, 7], restSec: 150,
+    increment: INCREMENT.BARBELL, unit: 'barbell', startLoad: 40,
+    cues: [
+      'A POWER lift, not a strength lift. It is never taken near failure — the moment bar speed',
+      'drops, the set is over, because slow reps train the opposite of what this is for.',
+      'From the HANG: bar at mid-thigh, chest over the bar, shoulders back.',
+      'Violently extend hips, knees and ankles. The arms do not pull — they only guide.',
+      'Catch in a QUARTER squat with the elbows whipped through and high. Not a full front squat.',
+      'Three reps a set, five sets. Light enough that every rep looks identical.',
+      'Stop the day you cannot keep the bar path vertical — that is the real progression signal.',
+    ],
+    substitutes: ['Hang Power Snatch', 'Kettlebell Swing', 'Dumbbell Hang Clean', 'Trap-Bar Deadlift'],
+  },
+  {
+    id: 'legs-finisher', day: null, order: '-', retired: true, name: 'Finisher: Sled / Bike', isFinisher: true,
+    muscles: { primary: [], secondary: [] },
+    sets: 1, repRange: [1, 1], rpe: [6, 7], restSec: 0,
+    increment: 0, unit: 'none', startLoad: null,
+    cues: [
+      'Sled: 6 lengths, push down / drag back, walk back as rest.',
+      'No sled: bike 6 × 20s hard / 40s easy.',
+      'Concentric-only = near-zero recovery cost. 5 minutes, not more.',
+    ],
+    substitutes: ['Bike Intervals', 'Incline Treadmill'],
+  },
+  {
+    id: 'lower-finisher', day: null, order: '-', retired: true, name: 'Finisher: Sled / Bike', isFinisher: true,
+    muscles: { primary: [], secondary: [] },
+    sets: 1, repRange: [1, 1], rpe: [6, 7], restSec: 0,
+    increment: 0, unit: 'none', startLoad: null,
+    cues: [
+      'Backward sled drag biases quads and is easy on the knees.',
+      'No sled: bike 6 × 20s hard / 40s easy.',
+      '5 minutes. The lifting is the priority.',
+    ],
+    substitutes: ['Bike Intervals', 'Incline Treadmill'],
+  },
+  {
+    id: 'hip-thrust', day: null, order: '-', retired: true, name: 'Barbell Hip Thrust',
+    muscles: { primary: ['glutes'], secondary: ['hamstrings'] },
+    sets: 4, repRange: [8, 12], rpe: [8, 8], restSec: 120,
+    increment: INCREMENT.BARBELL * 2, unit: 'barbell', startLoad: 60,
+    cues: [
+      'Bench at the bottom of the shoulder blades. Use a bar pad.',
+      'Chin tucked, RIBS DOWN — do not arch the lower back to finish.',
+      'Drive through the heels, squeeze hard at lockout for a beat.',
+      'Chosen over deadlift: near-max glute load, almost no spinal cost.',
+    ],
+    substitutes: ['Trap-Bar Deadlift', 'Glute Bridge Machine', 'Single-leg Hip Thrust'],
+  },
+  {
+    id: 'bulgarian-split-squat', day: null, order: '-', retired: true, name: 'Bulgarian Split Squat',
+    muscles: { primary: ['quads', 'glutes'], secondary: ['core'] },
+    sets: 3, repRange: [8, 12], rpe: [8, 8], restSec: 90,
+    increment: INCREMENT.DUMBBELL, unit: 'dumbbell', startLoad: 10,
+    perSide: true,
+    cues: [
+      'Front shin roughly VERTICAL at the bottom — set your foot far enough forward.',
+      'Rear leg is a kickstand, not a contributor. Torso leaned slightly forward.',
+      'Control the wobble rather than avoiding it — that’s the stabilizer training.',
+      'Log L and R. If one side fails 2+ reps earlier, do it first and match the strong side.',
+    ],
+    substitutes: ['Walking Lunges', 'Step-ups', 'Reverse Lunges'],
+  },
+  {
+    id: 'hanging-leg-raise', day: null, order: '-', retired: true, name: 'Hanging Leg Raise',
+    muscles: { primary: ['core'], secondary: [] },
+    sets: 3, repRange: [8, 15], rpe: [8, 9], restSec: 75,
+    increment: INCREMENT.BODYWEIGHT, unit: 'bodyweight', startLoad: 0,
+    cues: [
+      'CURL THE PELVIS toward the ribs — hip flexors lift legs, abs tilt the pelvis.',
+      'Swinging? Do knee raises until you’re stronger.',
+      'Compounds train the core isometrically; this is the only spinal flexion in the program.',
+    ],
+    substitutes: ['Cable Crunch', 'Hanging Knee Raise'],
+  },
+  {
+    id: 'weighted-dip', day: null, order: '-', retired: true, name: 'Weighted Dip',
+    muscles: { primary: ['chest', 'triceps'], secondary: ['frontDelts'] },
+    sets: 3, repRange: [6, 10], rpe: [8, 8], restSec: 120,
+    increment: INCREMENT.BODYWEIGHT, unit: 'bodyweight', startLoad: 0,
+    cues: [
+      'Lean forward 15–30° to bias the chest.',
+      'Elbows track back, not flared. Stop at upper-arm-parallel.',
+      'Shoulders unhappy? Swap to Incline Barbell Press 3×6–10.',
+    ],
+    substitutes: ['Incline Barbell Press', 'Incline DB Press', 'Assisted Dip'],
+  },
+  {
+    id: 'barbell-row', day: null, order: '-', retired: true, name: 'Barbell Row',
+    muscles: { primary: ['back'], secondary: ['rearDelts', 'biceps'] },
+    sets: 3, repRange: [8, 12], rpe: [8, 8], restSec: 120,
+    increment: INCREMENT.BARBELL, unit: 'barbell', startLoad: 45,
+    cues: [
+      'Hinge ~45°, back FLAT, brace hard.',
+      'Bar to lower ribs. Elbows back, squeeze the blades.',
+      'If your torso angle changes mid-set, it’s too heavy.',
+    ],
+    substitutes: ['Chest-Supported Row', 'Pendlay Row', 'Single-arm DB Row'],
+  },
+  {
+    id: 'cable-lateral-raise', day: null, order: '-', retired: true, name: 'Cable Lateral Raise',
+    muscles: { primary: ['sideDelts'], secondary: [] },
+    sets: 3, repRange: [12, 20], rpe: [9, 9], restSec: 20,
+    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 7.5,
+    cues: [
+      'Lead with the elbow. Raise to shoulder height, no higher.',
+      'Cable keeps tension at the bottom where dumbbells have none.',
+      'If you’re swinging, go lighter.',
+    ],
+    substitutes: ['DB Lateral Raise', 'Machine Lateral Raise'],
+  },
+  {
+    id: 'overhead-triceps-ext', day: null, order: '-', retired: true, name: 'Overhead Rope Triceps Ext',
+    muscles: { primary: ['triceps'], secondary: [] },
+    sets: 3, repRange: [10, 15], rpe: [9, 9], restSec: 85,
+    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 17.5,
+    cues: [
+      'Overhead = the only position that stretches the long head.',
+      'Elbows forward and fixed. Deep stretch, full lockout.',
+    ],
+    substitutes: ['EZ-Bar Skullcrusher', 'DB Overhead Extension'],
+  },
+  {
+    id: 'hammer-curl', day: null, order: '-', retired: true, name: 'Cable Rope Hammer Curl',
+    muscles: { primary: ['biceps'], secondary: [] },
+    sets: 2, repRange: [12, 15], rpe: [9, 9], restSec: 60,
+    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 22.5,
+    cues: [
+      'Neutral grip hits the brachialis — sits under the biceps and pushes it up.',
+      'Elbows fixed at your sides. No swinging.',
+    ],
+    substitutes: ['DB Hammer Curl'],
+  },
+  {
+    id: 'arms-leg-raise', day: null, order: '-', retired: true, name: 'Hanging Leg Raise',
+    muscles: { primary: ['core'], secondary: [] },
+    sets: 3, repRange: [8, 15], rpe: [8, 9], restSec: 20,
+    increment: INCREMENT.BODYWEIGHT, unit: 'bodyweight', startLoad: 0,
+    cues: [
+      'CURL THE PELVIS toward the ribs. If you only lift the legs, that is hip flexors, not abs.',
+      'Swinging means it is too hard — do knee raises until you can control it.',
+      'Once you clear 15 clean reps, hold a dumbbell between your feet.',
+    ],
+    substitutes: ['Hanging Knee Raise', 'Captain’s Chair Knee Raise', 'Lying Leg Raise'],
+  },
+  {
+    id: 'arms-ab-wheel', day: null, order: '-', retired: true, name: 'Ab Wheel Rollout',
+    muscles: { primary: ['core'], secondary: ['back'] },
+    sets: 2, repRange: [8, 12], rpe: [8, 8], restSec: 60,
+    increment: INCREMENT.BODYWEIGHT, unit: 'bodyweight', startLoad: 0,
+    cues: [
+      'Anti-extension: the abs work to STOP your back arching. That transfers straight to squats',
+      'and deadlifts, which is the opposite of what a crunch gives you.',
+      'Ribs down, glutes squeezed. Roll only as far as you can go without the lower back sagging.',
+      'From the knees. Never let the hips lead.',
+    ],
+    substitutes: ['Barbell Rollout', 'Plank', 'Long-lever Plank', 'Side Plank', 'Hollow Body Hold'],
+  },
+];
+
+/**
  * Equipment metadata for substitute exercises whose gear differs from the exercise they replace.
  *
  * Swapping used to change only the NAME, so replacing Weighted Dip with Incline Barbell Press
@@ -694,6 +745,13 @@ export const EXERCISES = [
  * like-for-like swaps (Seated Leg Curl → Lying Leg Curl).
  */
 const SUBSTITUTE_META = {
+  // Movements retired from the program in December but kept reachable by swap, so a slot can
+  // still be filled with the machine that happens to be free. Their own startLoads, taken from
+  // the logs they already hold.
+  'Barbell Row': { unit: 'barbell', startLoad: 50 },
+  'Weighted Dip': { unit: 'bodyweight', startLoad: 0 },
+  'Bulgarian Split Squat': { unit: 'dumbbell', startLoad: 12 },
+  'Barbell Hip Thrust': { unit: 'barbell', startLoad: 60 },
   // → barbell
   'Incline Barbell Press': { unit: 'barbell', startLoad: 35 },
   'Incline DB Press': { unit: 'dumbbell', startLoad: 29.5 },
@@ -834,17 +892,46 @@ export function resolveExercise(ex, subName) {
 // ---------------------------------------------------------------- lookups
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));
+const RETIRED_BY_ID = new Map(RETIRED_EXERCISES.map((e) => [e.id, e]));
 
+/**
+ * An exercise by id, retired ones included.
+ *
+ * Retired exercises resolve here on purpose: History and Stats read sets by id, and a set logged
+ * against Barbell Row in August must still render in December. `exercisesForDay` filters on the
+ * active list, so nothing retired can be programmed into a session.
+ */
 export function getExercise(id) {
-  return BY_ID.get(id) || null;
+  return BY_ID.get(id) || RETIRED_BY_ID.get(id) || null;
+}
+
+/** True for an exercise that is kept only so its history renders. */
+export function isRetired(id) {
+  return RETIRED_BY_ID.has(id);
 }
 
 export function exercisesForDay(dayKey) {
   return EXERCISES.filter((e) => e.day === dayKey);
 }
 
+/**
+ * The five days of the old PPLUL split, kept for the same reason the retired exercises are.
+ *
+ * 32 sessions are filed under these keys. `getDay` resolves them so History and Stats can still
+ * name them; `DAYS` does not contain them, so they cannot be scheduled or started.
+ */
+const RETIRED_DAYS = [
+  { key: 'push',  name: 'Push',  code: 'PUSH',  subtitle: 'Chest · Delts · Triceps',        weekday: null, retired: true },
+  { key: 'pull',  name: 'Pull',  code: 'PULL',  subtitle: 'Back · Rear Delts · Biceps',     weekday: null, retired: true },
+  { key: 'legs',  name: 'Legs',  code: 'LEGS',  subtitle: 'Quad-dominant · Squat anchor',   weekday: null, retired: true },
+  { key: 'upper', name: 'Upper', code: 'UPPER', subtitle: 'Chest · Back · Delts · Arms',    weekday: null, retired: true },
+  { key: 'lower', name: 'Lower', code: 'LOWER', subtitle: 'Hinge · Posterior · Unilateral', weekday: null, retired: true },
+];
+
 export function getDay(dayKey) {
-  return DAYS.find((d) => d.key === dayKey) || null;
+  return DAYS.find((d) => d.key === dayKey)
+    || RETIRED_DAYS.find((d) => d.key === dayKey)
+    || null;
 }
 
 /** Maps a JS weekday (0=Sun..6=Sat) to the scheduled session, or null on a rest day. */

@@ -39,11 +39,11 @@ const section = (s) => console.log(`\n${s}`);
 // ============================================================ program integrity
 section('Program data');
 {
-  ok('48 exercises (incl. 2 finishers + 2 optional days)', EXERCISES.length === 48, `got ${EXERCISES.length}`);
+  ok('35 programmed exercises', EXERCISES.length === 35, `got ${EXERCISES.length}`);
   const ids = EXERCISES.map((e) => e.id);
   eq('all exercise ids unique', ids.length - new Set(ids).size, 0);
-  eq('7 sessions available', DAYS.length, 7);
-  eq('5 of them are programmed weekdays', DAYS.filter((d) => d.weekday).length, 5);
+  eq('5 sessions available', DAYS.length, 5);
+  eq('3 of them are programmed weekdays', DAYS.filter((d) => d.weekday).length, 3);
   eq('the optional days are Arms and the injury block',
     DAYS.filter((d) => d.optional).map((d) => d.key), ['arms', 'recover']);
 
@@ -99,18 +99,38 @@ section('Program data');
     }
   }
 
-  // ── The week. Legs moved to Monday so the priority session is trained freshest, which then
-  // sets everything else. The property that has to survive any reshuffle is SPACING: the two
-  // sessions that hit a muscle must never sit closer than 3 days, or the second one runs on the
-  // first one's fatigue and the extra frequency buys nothing.
+  // ── The week. Three days, Mon/Wed/Sat, with a rest day between every one. The property that
+  // has to survive any reshuffle is SPACING: two sessions that hit the same muscle must never sit
+  // closer than 2 days, or the second runs on the first's fatigue and the frequency buys nothing.
   const weekdayOf = (k) => DAYS.find((d) => d.key === k).weekday;
-  eq('Legs is Monday', weekdayOf('legs'), 1);
+  eq('Day A is Monday', weekdayOf('fb-a'), 1);
+  eq('Tuesday is a rest day', DAYS.some((d) => d.weekday === 2), false);
   eq('Thursday is a rest day', DAYS.some((d) => d.weekday === 4), false);
   eq('Sunday is a rest day', DAYS.some((d) => d.weekday === 0), false);
-  for (const [a, b] of [['legs', 'lower'], ['push', 'upper'], ['pull', 'upper']]) {
+  for (const [a, b] of [['fb-a', 'fb-b'], ['fb-b', 'fb-c'], ['fb-a', 'fb-c']]) {
     const raw = Math.abs(weekdayOf(a) - weekdayOf(b));
     const apart = Math.min(raw, 7 - raw);
-    ok(`${a} and ${b} sit >=3 days apart`, apart >= 3, `got ${apart}`);
+    ok(`${a} and ${b} sit >=2 days apart`, apart >= 2, `got ${apart}`);
+  }
+
+  // THE POINT OF THE REBUILD. The five-day split, attended three days a week, delivered 4 weekly
+  // sets to the quads and 15 to the triceps, and trained nothing twice. Every muscle the program
+  // claims to train must now be hit on at least two of the three scheduled days.
+  {
+    const days = DAYS.filter((d) => d.weekday);
+    const freq = {};
+    for (const d of days) {
+      const hit = new Set();
+      for (const ex of exercisesForDay(d.key)) {
+        if (ex.isFinisher) continue;
+        for (const m of [...ex.muscles.primary, ...ex.muscles.secondary]) hit.add(m);
+      }
+      for (const m of hit) freq[m] = (freq[m] || 0) + 1;
+    }
+    for (const [m, n] of Object.entries(freq)) {
+      if (m === 'core') continue;        // core lives on the optional days by design
+      ok(`${m} is trained at least 2x a week`, n >= 2, `got ${n}`);
+    }
   }
 
   // Double progression needs ROOM. With a 2-rep band you must add a rep on every set at once to
@@ -130,7 +150,7 @@ section('Program data');
     + `chest ${planned.chest} back ${planned.back} calves ${planned.calves}`);
   ok('quads in 10-20 band', planned.quads >= 10 && planned.quads <= 20, `got ${planned.quads}`);
   ok('hamstrings in 10-20 band', planned.hamstrings >= 10 && planned.hamstrings <= 20, `got ${planned.hamstrings}`);
-  ok('glutes in 10-20 band', planned.glutes >= 10 && planned.glutes <= 20, `got ${planned.glutes}`);
+  ok('glutes inside its own (lowered) band', planned.glutes >= 6 && planned.glutes <= 16, `got ${planned.glutes}`);
   ok('chest in 10-20 band', planned.chest >= 10 && planned.chest <= 20, `got ${planned.chest}`);
   ok('back in 10-20 band', planned.back >= 10 && planned.back <= 20, `got ${planned.back}`);
   ok('legs allocation exceeds chest+back', legs > upper, `legs ${legs} vs upper ${upper}`);
@@ -302,8 +322,8 @@ section('Stats — e1RM, PRs, volume');
   eq('quads = 7 (squat 4 + leg press 3)', v.quads, 7);
   // rdl 3 primary hams; squat 4 secondary hams ×0.5 = 2 → 5
   eq('hamstrings = 5 (rdl 3 + squat secondary 2)', v.hamstrings, 5);
-  // squat sec 2 + rdl sec 1.5 + leg press sec 1.5 = 5
-  eq('glutes = 5 (all secondary)', v.glutes, 5);
+  // rdl 3 primary (the glute is a prime mover in a hinge) + squat sec 2 + leg press sec 1.5 = 6.5
+  eq('glutes = 6.5 (rdl primary 3 + secondaries 3.5)', v.glutes, 6.5);
   eq('chest untouched on leg day', v.chest, 0);
 
   // Sets not marked done must not count.
@@ -365,16 +385,15 @@ section('Autoregulation');
 
   eq('plan is STANDARD', autoregulationPlan().label, 'Standard');
 
-  const legs = exercisesForDay('legs');
+  const legs = exercisesForDay('fb-a');
   const cut = applyAutoregulation(legs);
-  ok('finisher dropped', !cut.some((e) => e.isFinisher));
   eq('squat 4 sets → 3', cut.find((e) => e.id === 'back-squat').sets, 3);
   eq('squat RPE 7-8 → 6-7', cut.find((e) => e.id === 'back-squat').rpe, [6, 7]);
-  eq('rdl 3 sets → 2', cut.find((e) => e.id === 'rdl').sets, 2);
+  eq('leg press 3 sets → 2', cut.find((e) => e.id === 'leg-press').sets, 2);
 
   const before = legs.filter((e) => !e.isFinisher).reduce((n, e) => n + e.sets, 0);
   const after = cut.reduce((n, e) => n + e.sets, 0);
-  console.log(`  legs volume: ${before} sets → ${after} sets (${Math.round((after / before) * 100)}%)`);
+  console.log(`  Day A volume: ${before} sets → ${after} sets (${Math.round((after / before) * 100)}%)`);
   ok('cut keeps 60-80% of volume', after / before > 0.6 && after / before < 0.85);
   ok('nothing falls below 2 sets', cut.every((e) => e.sets >= 2));
 }
@@ -500,8 +519,8 @@ section('Warm-up — ramp sets');
 
   // An optional session must not inflate the program's prescribed baseline.
   const planned = statsMod.plannedWeeklyVolume();
-  ok('optional Arms excluded from planned volume', planned.chest === 13, `chest ${planned.chest}`);
-  ok('…biceps too', planned.biceps === 15, `biceps ${planned.biceps}`);
+  ok('optional Arms excluded from planned volume', planned.chest === 10, `chest ${planned.chest}`);
+  ok('…biceps too', planned.biceps === 10, `biceps ${planned.biceps}`);
 
   const squat = getExercise('back-squat');
   // Ramp count scales with how far there is to climb — a light bar needs fewer steps.
@@ -518,12 +537,10 @@ section('Warm-up — ramp sets');
   eq('bodyweight lift gets an unloaded rehearsal', rampSets(getExercise('weighted-dip'), 0, 20)[0].weight, null);
 
   // Only the opening lifts get ramped; accessories are already warm.
-  const upper = exercisesForDay('upper');
-  eq('Upper ramps exactly 2 exercises', upper.filter((e, i) => needsRamp(e, i, upper)).length, 2);
-  ok('…and the 2nd is the first LOADED lift after the bodyweight opener',
-    needsRamp(upper[1], 1, upper) && upper[0].unit === 'bodyweight');
-  const push = exercisesForDay('push');
-  ok('a late accessory never gets a ramp', !needsRamp(push[4], 4, push));
+  const dayA = exercisesForDay('fb-a');
+  ok('Day A ramps the squat and the bench, nothing else',
+    dayA.filter((e, i) => needsRamp(e, i, dayA)).length === 2, `got ${dayA.filter((e, i) => needsRamp(e, i, dayA)).length}`);
+  ok('a late accessory never gets a ramp', !needsRamp(dayA[5], 5, dayA));
 }
 
 // ============================================================ substitutions
@@ -618,24 +635,24 @@ section('Sessions — set counting and duplicate repair');
   store.importJSON(JSON.stringify({
     schemaVersion: 1, profile: {}, dailyLogs: {}, substitutions: {}, exerciseUnits: {}, meta: {},
     sessions: [
-      { id: 'a', date: '2026-08-13', dayKey: 'push', week: 1, notes: 'the real one', entries: [
+      { id: 'a', date: '2026-08-13', dayKey: 'fb-a', week: 1, notes: 'the real one', entries: [
         many('lat-pulldown', 3), many('weighted-dip', 3), many('ez-bar-curl', 2)] },
-      { id: 'b', date: '2026-08-13', dayKey: 'upper', week: 1, notes: '', entries: [
+      { id: 'b', date: '2026-08-13', dayKey: 'fb-c', week: 1, notes: '', entries: [
         { exerciseId: 'lat-pulldown', sets: [{ weight: null, reps: null, done: false }] }] },
-      { id: 'c', date: '2026-08-13', dayKey: 'push', week: 1, notes: '', entries: [many('lat-pulldown', 3)] },
-      { id: 'd', date: '2026-08-14', dayKey: 'legs', week: 1, notes: '', entries: [many('back-squat', 4)] },
+      { id: 'c', date: '2026-08-13', dayKey: 'fb-c', week: 1, notes: '', entries: [many('lat-pulldown', 3)] },
+      { id: 'd', date: '2026-08-14', dayKey: 'fb-a', week: 1, notes: '', entries: [many('back-squat', 4)] },
     ],
   }));
 
   const sessions = store.getSessions();
   eq('4 records collapse to 2 real workouts', sessions.length, 2);
   const aug13 = sessions.find((x) => x.date === '2026-08-13');
-  eq('dayKey inferred from contents, not the label', aug13.dayKey, 'upper');
-  eq('deterministic id', aug13.id, '2026-08-13:upper');
+  eq('dayKey inferred from contents, not the label', aug13.dayKey, 'fb-c');
+  eq('deterministic id', aug13.id, '2026-08-13:fb-c');
   eq('all 8 sets survive the merge', S.sessionSetCount(aug13), 8);
   eq('richest copy of each exercise kept', aug13.entries.length, 3);
   eq('notes preserved', aug13.notes, 'the real one');
-  eq('a different day is left alone', sessions.find((x) => x.date === '2026-08-14').dayKey, 'legs');
+  eq('a different day is left alone', sessions.find((x) => x.date === '2026-08-14').dayKey, 'fb-a');
 
   const once = store.exportJSON();
   store.importJSON(once);
@@ -835,7 +852,7 @@ section('Swap — everything that must change, and everything that must not');
       ok(`${ex.id} → ${name} is marked substituted`, r._substituted === true);
     }
   }
-  ok(`all ${checked} substitutes resolve cleanly`, checked > 100, `only ${checked}`);
+  ok(`all ${checked} substitutes resolve cleanly`, checked > 90, `only ${checked}`);
   store.resetAll();
 }
 
@@ -1090,12 +1107,76 @@ section('Variant identity — one slot, two exercises');
   const t = computeNextTarget(store.historyFor('bench-press', 'Dumbbell Bench Press'), dbEx, '2026-08-27');
   ok('dumbbell target comes off the dumbbell load, not the barbell', t.weight === 25, `got ${t.weight}`);
 
-  // Untagged history must stay INCLUDED — most slots were never mixed, and dropping their
-  // pre-tagging sessions would silently reset every lift in the program.
-  store.upsertSession({ id: 'c', date: '2026-08-30', dayKey: 'pull', week: 3, notes: '', entries: [
+  // Untagged entries: kept while the slot has no variant identity at all, dropped the moment it
+  // has one. The first half stops a schema change silently resetting every lift in the program;
+  // the second half is the December bug — a Pec Deck Fly prescribed off a Machine Chest Press,
+  // because the untagged Machine Chest Press sessions were being counted as pec deck history.
+  store.upsertSession({ id: 'c', date: '2026-08-30', dayKey: 'fb-c', week: 3, notes: '', entries: [
     { exerciseId: 'lat-pulldown', sets: [{ weight: 40, reps: 10, rpe: 8 }] }] });
-  eq('untagged history is kept when a variant is requested',
-    store.historyFor('lat-pulldown', 'Lat Pulldown').length, 1);
+  eq('untagged history is kept while the slot has no tagged entry',
+    store.historyFor('lat-pulldown', 'Lat Pulldown (wide pronated)').length, 1);
+
+  store.upsertSession({ id: 'd', date: '2026-09-06', dayKey: 'fb-c', week: 4, notes: '', entries: [
+    { exerciseId: 'lat-pulldown', performedAs: 'Assisted Pull-up', sets: [{ weight: 50, reps: 10, rpe: 8 }] }] });
+  eq('…and dropped once one variant is named',
+    store.historyFor('lat-pulldown', 'Assisted Pull-up').map((h) => h.sets[0].weight), [50]);
+  eq('…so the untagged session no longer leaks into the other variant',
+    store.historyFor('lat-pulldown', 'Lat Pulldown (wide pronated)').length, 0);
+  store.resetAll();
+}
+
+// ============================================================ the v3 repair
+section('Variant identity v3 — untagged entries get the name they were performed under');
+{
+  const { computeNextTarget, ACTION } = await import(`${APP}/progression.js`);
+  const { getExercise, resolveExercise } = await import(`${APP}/program.js`);
+  store.resetAll();
+
+  // The December shape, reduced to its essentials: a slot with untagged sessions on one machine
+  // and tagged sessions on another. Before v3 the untagged ones counted as history for BOTH.
+  const mk = (date, id, w, performedAs) => ({
+    id: `${date}:fb-c`, date, dayKey: 'fb-c', week: 1, notes: '',
+    entries: [{ exerciseId: id, ...(performedAs ? { performedAs } : {}), sets: [{ weight: w, reps: 12, rpe: 8, done: true }] }],
+  });
+  const payload = {
+    schemaVersion: 2, profile: {}, dailyLogs: {}, substitutions: {}, exerciseUnits: {}, meta: {},
+    sessions: [
+      mk('2026-09-04', 'ez-bar-curl', 50),
+      mk('2026-09-19', 'ez-bar-curl', 50),
+      mk('2026-12-21', 'ez-bar-curl', 30, 'Barbell Curl'),
+      mk('2026-09-02', 'pull-up', 36),
+    ],
+  };
+  const setsIn = payload.sessions.reduce((n, x) => n + x.entries.reduce((m, e) => m + e.sets.length, 0), 0);
+  store.importJSON(JSON.stringify(payload));
+
+  const all = store.getSessions();
+  eq('no set is lost in the repair', all.reduce((n, x) => n + x.entries.reduce((m, e) => m + e.sets.length, 0), 0), setsIn);
+  eq('nothing is left untagged', all.flatMap((x) => x.entries).filter((e) => !e.performedAs).length, 0);
+  eq('untagged entries take the program name for the slot',
+    all.find((x) => x.date === '2026-09-04').entries[0].performedAs, 'EZ-Bar Curl');
+  eq('an already-tagged entry is never rewritten',
+    all.find((x) => x.date === '2026-12-21').entries[0].performedAs, 'Barbell Curl');
+
+  // The one documented exception. 27.5-46 kg of ADDED bodyweight is not a pull-up anyone does,
+  // and the athlete's own note of 2 Sep says the machine was assisted.
+  eq('the pull-up slot is filed as assisted, not weighted',
+    all.find((x) => x.date === '2026-09-02').entries[0].performedAs, 'Assisted Pull-up');
+
+  // THE REGRESSION. Barbell Curl used to read the 50 kg EZ-bar sessions as its own and report a
+  // stall, which sent a deload to a lift that had been performed exactly once.
+  const bar = resolveExercise(getExercise('ez-bar-curl'), 'Barbell Curl');
+  const h = store.historyFor('ez-bar-curl', 'Barbell Curl');
+  eq('Barbell Curl sees only its own session', h.map((x) => x.sets[0].weight), [30]);
+  const t = computeNextTarget(h, bar, '2026-12-28');
+  ok('…and is no longer reported as stalled', t.action !== ACTION.STALL, `got ${t.action}`);
+  eq('EZ-Bar Curl keeps both of its own sessions',
+    store.historyFor('ez-bar-curl', 'EZ-Bar Curl').map((x) => x.sets[0].weight), [50, 50]);
+
+  // Idempotent: a re-import of the repaired export must change nothing.
+  const once = store.exportJSON();
+  store.importJSON(once);
+  eq('re-running the repair changes nothing', store.exportJSON(), once);
   store.resetAll();
 }
 
