@@ -590,3 +590,24 @@ button.set-n:active { opacity: .6 }
    beside it, and the gap is the only actionable part. */
 .steps-bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin: 2px 0 6px }
 .steps-bar span { display: block; height: 100%; background: var(--accent); border-radius: 3px }
+
+/* ---- this week's shortfall, on the Today screen ------------------------- */
+/* Read one-handed between sets: label, bar, number, nothing else. The bar is the only graphic
+   in the app that encodes a deficit rather than a total, so it fills toward the floor, not the
+   ceiling — 100% here means "met the minimum", never "done enough". */
+.wk { display: flex; flex-direction: column; gap: 6px; }
+.wk-row { display: grid; grid-template-columns: 78px 1fr auto; align-items: center; gap: 8px; }
+.wk-label { font-size: 12px; color: var(--muted); }
+.wk-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.wk-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-dim);
+}
+.wk-num { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }

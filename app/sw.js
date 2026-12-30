@@ -12,7 +12,7 @@
  * cache AFTER serving the old copy — so every user sits exactly one reload behind forever.
  */
 
-const CACHE = 'workout-v15';
+const CACHE = 'workout-v16';
 
 // Relative paths: this is served from a GitHub Pages subpath (/workout/app/), not the domain
 // root. Leading slashes would resolve to the wrong origin path and every precache would 404.
@@ -30,6 +30,7 @@ const SHELL = [
   './js/cloud.js',
   './js/warmup.js',
   './js/readiness.js',
+  './js/router.js',
   './js/stats.js',
   './js/charts.js',
   './js/timer.js',

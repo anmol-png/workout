@@ -22,6 +22,7 @@ const { computeNextTarget, earnedIncrement, ACTION, isStalled, describePerforman
 const { computePlates, nearestLoadable } = await import(`${APP}/plates.js`);
 const { getExercise, EXERCISES, DAYS, MUSCLES, exercisesForDay, videosFor } = await import(`${APP}/program.js`);
 const statsMod = await import(`${APP}/stats.js`);
+const router = await import(`${APP}/router.js`);
 const store = await import(`${APP}/store.js`);
 
 let pass = 0, fail = 0;
@@ -1302,6 +1303,152 @@ section('Personal bests');
   eq('unticked set can be a personal best', personalBests()[0].set.weight, 60);
 
   store.resetAll();
+}
+
+// ============================================================ the router
+section('Adaptive routing');
+{
+  const { recommendDay, contributionOf, owedByMuscle, weekProgress } = router;
+  const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  // A real Monday-anchored week.
+  const DATES = ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09', '2027-01-10'];
+
+  // On a week running to plan the router must be silent and agree with the printed program.
+  {
+    const done = {}; const sessions = [];
+    const got = [];
+    DATES.forEach((d) => {
+      // A perfect week trains on the five scheduled days and rests on the other two.
+      if (!DAYS.some((x) => x.weekday === new Date(`${d}T00:00:00`).getDay() && !x.optional)) return;
+      const r = recommendDay({ today: d, doneByMuscle: done, weekSessions: sessions });
+      if (!r.dayKey) return;
+      ok(`${d}: the router stays silent on a scheduled day`, r.onSchedule, r.headline);
+      got.push(r.dayKey);
+      sessions.push({ date: d, dayKey: r.dayKey });
+      for (const [m, n] of Object.entries(contributionOf(r.dayKey))) done[m] = (done[m] || 0) + n;
+    });
+    eq('a perfect week follows the printed program exactly', got, ['legs', 'push', 'pull', 'lower', 'upper']);
+  }
+
+  // THE PROPERTY THE FIVE-DAY WEEK RESTS ON. Attendance in the log is three days, never five.
+  // Under ANY three-day pattern the router must converge on the complete Push/Pull/Legs — those
+  // three days are the whole split, so every muscle still gets one exposure and the week is not a
+  // fragment. A schedule-first rule fails this: a Mon/Wed/Sat pattern returns Legs/Pull/Upper and
+  // leaves chest at 3 sets of 10, because Push is scheduled on a Tuesday that never happens.
+  const PPL = ['legs', 'push', 'pull'];
+  const run = (attends) => {
+    const done = {}; const sessions = [];
+    DATES.forEach((d, i) => {
+      const r = recommendDay({ today: d, doneByMuscle: done, weekSessions: sessions });
+      if (!attends.includes(i) || !r.dayKey) return;
+      sessions.push({ date: d, dayKey: r.dayKey });
+      for (const [m, n] of Object.entries(contributionOf(r.dayKey))) done[m] = (done[m] || 0) + n;
+    });
+    return { order: sessions.map((s) => s.dayKey), done };
+  };
+
+  // Every distinct three-day-a-week pattern there is.
+  let patterns = 0;
+  for (let a = 0; a < 7; a += 1) {
+    for (let b = a + 1; b < 7; b += 1) {
+      for (let c = b + 1; c < 7; c += 1) {
+        const label = [a, b, c].map((i) => DAY[i]).join('/');
+        const { order, done } = run([a, b, c]);
+        patterns += 1;
+        eq(`${label}: three sessions logged`, order.length, 3);
+        eq(`${label}: converges on the complete PPL`, [...order].sort(), [...PPL].sort());
+        // and every muscle actually got loaded, which is the thing the PPL guarantees
+        for (const m of MUSCLES) {
+          if (m === 'core') continue;
+          ok(`${label}: ${m} was trained`, (done[m] || 0) > 0, `got ${done[m] || 0}`);
+        }
+      }
+    }
+  }
+  console.log(`  all ${patterns} three-day attendance patterns converge on the complete PPL`);
+
+  // A session is never recommended twice in the same week...
+  for (let a = 0; a < 7; a += 1) {
+    for (let b = a + 1; b < 7; b += 1) {
+      const { order } = run([a, b]);
+      eq(`${DAY[a]}/${DAY[b]}: no session repeats in one week`, order.length, new Set(order).size);
+    }
+  }
+
+  // ...and two sessions sharing a prime mover never land closer than two days apart.
+  {
+    const primaries = (k) => new Set(exercisesForDay(k).flatMap((e) => e.muscles.primary));
+    let checked = 0;
+    for (let a = 0; a < 7; a += 1) {
+      for (let b = a + 1; b < 7; b += 1) {
+        for (let c = b + 1; c < 7; c += 1) {
+          for (let d = c + 1; d < 7; d += 1) {
+            const done = {}; const sessions = [];
+            const attends = [a, b, c, d];
+            DATES.forEach((iso, i) => {
+              const r = recommendDay({ today: iso, doneByMuscle: done, weekSessions: sessions });
+              if (!attends.includes(i) || !r.dayKey) return;
+              sessions.push({ date: iso, dayKey: r.dayKey, i });
+              for (const [m, n] of Object.entries(contributionOf(r.dayKey))) done[m] = (done[m] || 0) + n;
+            });
+            for (let x = 0; x < sessions.length; x += 1) {
+              for (let y = x + 1; y < sessions.length; y += 1) {
+                const shared = [...primaries(sessions[x].dayKey)].filter((m) => primaries(sessions[y].dayKey).has(m));
+                if (!shared.length) continue;
+                checked += 1;
+                ok(`${attends.map((i) => DAY[i]).join('/')}: ${sessions[x].dayKey}/${sessions[y].dayKey} share ${shared.join(',')} and are >=2 days apart`,
+                  sessions[y].i - sessions[x].i >= 2, `${sessions[y].i - sessions[x].i} days`);
+              }
+            }
+          }
+        }
+      }
+    }
+    console.log(`  ${checked} same-muscle session pairs across every four-day pattern, all >=2 days apart`);
+  }
+
+  // Debt is capped at what the program actually delivers, or a muscle the plan under-serves sits
+  // in permanent deficit and poisons every recommendation for the rest of the week.
+  {
+    const owed = owedByMuscle({});
+    for (const [m, n] of Object.entries(owed)) {
+      let planned = 0;
+      for (const d of DAYS.filter((x) => x.weekday && !x.optional)) planned += contributionOf(d.key)[m] || 0;
+      ok(`${m}: debt never exceeds what the week prescribes`, n <= planned + 0.001, `owed ${n}, prescribed ${planned}`);
+    }
+    // A finished week owes nothing.
+    const full = {};
+    for (const d of DAYS.filter((x) => x.weekday && !x.optional)) {
+      for (const [m, n] of Object.entries(contributionOf(d.key))) full[m] = (full[m] || 0) + n;
+    }
+    eq('a completed week owes nothing', Object.values(owedByMuscle(full)).filter((n) => n > 0), []);
+    eq('…and the progress card says so', weekProgress(full).worst, null);
+  }
+
+  // Recovery gate: train Legs, and Lower cannot be recommended tomorrow.
+  {
+    const r = recommendDay({
+      today: '2027-01-08',
+      doneByMuscle: contributionOf('legs'),
+      weekSessions: [{ date: '2027-01-07', dayKey: 'legs' }],
+    });
+    ok('Lower is not recommended the day after Legs', r.dayKey !== 'lower', `got ${r.dayKey}`);
+    const row = r.ranked.find((x) => x.dayKey === 'lower');
+    ok('…and it says which muscle blocked it', !!row.blocked && ['quads', 'hamstrings', 'calves', 'core'].includes(row.blocked.muscle));
+  }
+
+  // Nothing left to do is a real answer, not a fallback to day one.
+  {
+    const full = {};
+    const sessions = [];
+    DAYS.filter((d) => d.weekday && !d.optional).forEach((d, i) => {
+      sessions.push({ date: DATES[i], dayKey: d.key });
+      for (const [m, n] of Object.entries(contributionOf(d.key))) full[m] = (full[m] || 0) + n;
+    });
+    const r = recommendDay({ today: '2027-01-10', doneByMuscle: full, weekSessions: sessions });
+    eq('a finished week recommends rest', r.dayKey, null);
+    ok('…and says why', /done/.test(r.why));
+  }
 }
 
 // ============================================================ service worker precache

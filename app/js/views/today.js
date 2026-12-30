@@ -8,14 +8,15 @@
 
 import {
   DAYS, exercisesForDay, getDay, dayForWeekday, prescription, getExercise, resolveExercise, isTimed, metricLabel, metricSuffix,
-  videosFor,
+  videosFor, MUSCLE_LABELS,
 } from '../program.js';
 import * as store from '../store.js';
 import {
   computeNextTarget, describePerformance, projectSets, describeProjection, ACTION,
 } from '../progression.js';
 import { shouldAutoregulate, applyAutoregulation, autoregulationPlan } from '../readiness.js';
-import { isPersonalRecord, e1RM } from '../stats.js';
+import { isPersonalRecord, e1RM, weeklyVolume, weekStart } from '../stats.js';
+import { recommendDay, weekProgress } from '../router.js';
 import { startTimer } from '../timer.js';
 import { openSheet, toast, escapeHtml } from '../ui.js';
 import { computePlates, plateClass } from '../plates.js';
@@ -52,11 +53,41 @@ function resolved(ex) {
   return cfg?.singleArm ? { ...r, perSide: true, singleArm: true } : r;
 }
 
+/**
+ * The week so far, as the router needs it: completed sets per muscle, and which sessions have
+ * already been logged. Sessions with nothing logged in them don't count as trained — an empty
+ * record created by opening a day must not make the router think that day is spent.
+ */
+function thisWeek(iso) {
+  const from = weekStart(iso);
+  const weekSessions = store.getSessions()
+    .filter((s) => s.date >= from && s.date < stats7(from))
+    .filter((s) => (s.entries || []).some((e) => (e.sets || []).some((x) => x.reps > 0)))
+    .map((s) => ({ date: s.date, dayKey: s.dayKey }));
+  return { doneByMuscle: weeklyVolume(from), weekSessions, from };
+}
+
+function stats7(iso) {
+  const d = new Date(`${iso}T00:00:00`);
+  d.setDate(d.getDate() + 7);
+  const p = (x) => String(x).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/**
+ * What to open on. A pin always wins — moving a session to a date is an explicit instruction and
+ * the app does not get to second-guess it. Otherwise the router decides, which on a week that is
+ * running to plan is the same thing the weekday schedule would have said anyway.
+ */
 function defaultDay() {
-  const pinned = store.getScheduledDay(store.todayISO());
+  const iso = store.todayISO();
+  const pinned = store.getScheduledDay(iso);
   if (pinned) return pinned;
+  const { doneByMuscle, weekSessions } = thisWeek(iso);
+  const rec = recommendDay({ today: iso, doneByMuscle, weekSessions });
+  if (rec.dayKey) return rec.dayKey;
   const scheduled = dayForWeekday(new Date().getDay());
-  return scheduled ? scheduled.key : 'push';
+  return scheduled ? scheduled.key : DAYS[0].key;
 }
 
 export function render(root) {
@@ -80,6 +111,9 @@ export function render(root) {
       ${d.name}${hasSessionThisWeek(d.key) ? '<span class="dot"></span>' : ''}
     </button>`).join('')}</div>`);
 
+  const week = thisWeek(iso);
+  const rec = recommendDay({ today: iso, doneByMuscle: week.doneByMuscle, weekSessions: week.weekSessions });
+
   const pinned = store.getScheduledDay(iso);
   if (pinned && (!scheduled || scheduled.key !== pinned)) {
     const d = getDay(pinned);
@@ -88,10 +122,27 @@ export function render(root) {
       ${scheduled ? `The program says ${escapeHtml(scheduled.name)}.` : 'Today is normally a rest day.'}
       <div class="mt"><button class="btn sm" data-act="unpin">Back to the program</button></div>
     </div>`);
-  } else if (!scheduled) {
+  } else if (!rec.dayKey) {
     html.push(`<div class="banner accent">
-      <b>Today is a rest day.</b> Walk, eat, sleep. Pick a session above to train anyway —
-      it stays pinned to today.
+      <b>Rest day — ${escapeHtml(rec.why)}.</b> Walk, eat, sleep. Pick a session above to train
+      anyway — it stays pinned to today.
+    </div>`);
+  } else if (!rec.onSchedule) {
+    // The router only speaks when the week has drifted. On a week running to plan this banner is
+    // absent, which is the point: an app that announces itself when nothing is wrong is noise.
+    const blockedRow = rec.ranked.find((r) => r.dayKey === (scheduled && scheduled.key));
+    const because = blockedRow?.blocked
+      ? `${getDay(blockedRow.dayKey)?.name} trains ${MUSCLE_LABELS[blockedRow.blocked.muscle]?.toLowerCase() || blockedRow.blocked.muscle}, and you trained it ${blockedRow.blocked.days === 1 ? 'yesterday' : `${blockedRow.blocked.days} days ago`}`
+      : blockedRow?.done
+        ? `${getDay(blockedRow.dayKey)?.name} is already done this week`
+        : scheduled
+          ? `${escapeHtml(scheduled.name)} can wait — the anchor comes first`
+          : 'today is not a scheduled day';
+    const isPick = rec.dayKey === dayKey;
+    html.push(`<div class="banner ${isPick ? 'accent' : 'warn'}">
+      <b>${escapeHtml(rec.headline)}</b>
+      <div class="xs muted mt">${escapeHtml(because)}.</div>
+      ${isPick ? '' : `<div class="mt"><button class="btn sm" data-day="${rec.dayKey}">Switch to ${escapeHtml(getDay(rec.dayKey)?.name || rec.dayKey)}</button></div>`}
     </div>`);
   }
 
@@ -151,6 +202,8 @@ export function render(root) {
     </label>
     <button class="btn full" data-act="finish">Finish session</button>
   </div>`);
+
+  html.push(weekCard(week, rec));
 
   root.innerHTML = html.join('');
   wire(root, session, exercises);
@@ -384,6 +437,51 @@ function exerciseCard(baseEx, session) {
       </div>`}
     ${ex.isFinisher ? `<div class="sets"><div class="xs muted" style="padding-bottom:10px">${escapeHtml(ex.cues[0])}</div>
       <button class="btn sm full" data-act="finisher-done">Mark finisher done</button></div>` : ''}
+  </div>`;
+}
+
+/**
+ * The week so far — what is owed, and the one thing to fix.
+ *
+ * This lives on Today rather than in Stats on purpose. A weekly volume chart you have to navigate
+ * to is a chart you look at on Sunday, by which point the week is spent. The number that changes
+ * a decision is the one sitting under the session you are about to log.
+ *
+ * Only shortfalls are listed, biggest first. A muscle that has met its floor needs no row — the
+ * screen is read one-handed between sets, and a complete table of twelve muscles is not.
+ */
+function weekCard(week, rec) {
+  const prog = weekProgress(week.doneByMuscle);
+  const short = prog.rows.filter((r) => r.owed > 0);
+  const trained = week.weekSessions.length;
+  const names = week.weekSessions
+    .map((s) => getDay(s.dayKey)?.name || s.dayKey)
+    .join(' · ');
+
+  if (!short.length) {
+    return `<div class="card tight">
+      <b class="small">The week is complete.</b>
+      <div class="xs muted">${trained} session${trained === 1 ? '' : 's'}${names ? ` — ${escapeHtml(names)}` : ''}. Every muscle has met its floor.</div>
+    </div>`;
+  }
+
+  const rows = short.slice(0, 6).map((r) => {
+    const pct = Math.min(100, Math.round((r.done / (r.floor || 1)) * 100));
+    return `<div class="wk-row">
+      <span class="wk-label">${escapeHtml(r.label)}</span>
+      <span class="wk-bar"><i style="width:${pct}%"></i></span>
+      <span class="wk-num">${r.done} / ${r.floor}</span>
+    </div>`;
+  }).join('');
+
+  return `<div class="card tight">
+    <div class="row between mb">
+      <div><b class="small">This week</b>
+        <div class="xs muted">${trained} session${trained === 1 ? '' : 's'}${names ? ` — ${escapeHtml(names)}` : ''}</div></div>
+      ${rec.dayKey ? `<span class="pill">next: ${escapeHtml(getDay(rec.dayKey)?.name || rec.dayKey)}</span>` : '<span class="pill good">rest</span>'}
+    </div>
+    <div class="wk">${rows}</div>
+    ${short.length > 6 ? `<div class="xs muted mt">+${short.length - 6} more below their floor.</div>` : ''}
   </div>`;
 }
 
