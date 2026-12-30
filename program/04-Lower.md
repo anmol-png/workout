@@ -1,6 +1,6 @@
 # Lower — Friday
 
-> Hinge · Hams · Quads · Calves · **16 working sets** · ~41 min including warm-up.
+> Hinge · Hams · Quads · Calves · **16 working sets** · ~45 min including warm-up.
 
 ## Why it is ordered this way
 
@@ -22,11 +22,11 @@
 
 | | Exercise | Sets × Reps | RPE | Rest |
 |---|---|---|---|---|
-| **A** | Romanian Deadlift | 4 × 6–10 | 7–8 | 2 min |
+| **A** | Romanian Deadlift | 4 × 6–10 | 7–8 | 2.5 min |
 | **B** | Hack Squat | 3 × 10–15 | 8–9 | 2 min |
-| **C1** | Lying Leg Curl | 3 × 8–12 | 8–9 | 1.5 min |
-| **C2** | Seated Calf Raise | 3 × 12–20 | 8–9 | 20 s |
-| **D** | Hanging Leg Raise | 3 × 8–15 | 8–9 | 20 s |
+| **C1** | Lying Leg Curl | 3 × 8–12 | 8–9 | 20 s |
+| **C2** | Seated Calf Raise | 3 × 12–20 | 8–9 | 1.5 min |
+| **D** | Hanging Leg Raise | 3 × 8–15 | 8–9 | 1 min |
 
 ## Execution notes
 

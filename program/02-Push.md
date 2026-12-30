@@ -1,6 +1,6 @@
 # Push — Tuesday
 
-> Chest · Delts · Triceps · **18 working sets** · ~50 min including warm-up.
+> Chest · Delts · Triceps · **18 working sets** · ~52 min including warm-up.
 
 ## Why it is ordered this way
 
@@ -22,10 +22,10 @@
 |---|---|---|---|---|
 | **A** | Barbell Bench Press | 4 × 5–8 | 7–8 | 2.8 min |
 | **B** | Incline DB Press (30°) | 3 × 8–12 | 7–8 | 2 min |
-| **C** | Seated DB Shoulder Press | 3 × 8–12 | 7–8 | 1.5 min |
+| **C** | Seated DB Shoulder Press | 3 × 8–12 | 7–8 | 2 min |
 | **D1** | DB Lateral Raise | 3 × 12–20 | 8–9 | 15 s |
-| **D2** | Cable Triceps Pushdown | 3 × 10–15 | 8–9 | 1 min |
-| **E** | Cable Overhead Triceps Ext | 2 × 10–15 | 8–9 | 1.5 min |
+| **D2** | Cable Overhead Triceps Ext | 3 × 10–15 | 8–9 | 1.3 min |
+| **E** | Cable Triceps Pushdown | 2 × 10–15 | 8–9 | 1 min |
 
 ## Execution notes
 
@@ -59,19 +59,22 @@
 
 *Swap options:* Cable Lateral Raise · Machine Lateral Raise
 
-### D2. Cable Triceps Pushdown
+### D2. Cable Overhead Triceps Ext
+
+- The load will feel light next to a pushdown. That is the point — it is lighter BECAUSE the
+- long head is stretched, and that is the position it grows in. Do not chase the number.
+- Elbows forward and fixed, upper arms beside the ears. Deep stretch, full lockout.
+- If the shoulder complains overhead, use a lower cable and lean away instead of going
+- straight overhead — same stretch on the long head, less shoulder flexion.
+
+*Swap options:* EZ-Bar Skullcrusher · DB Overhead Extension · Cross-body Cable Extension
+
+### E. Cable Triceps Pushdown
 
 - Upper arms pinned to your sides. Full lockout.
 - Zero risk here — take the last set to true failure.
 
 *Swap options:* Bench Dips · Single-arm Pushdown · Overhead Rope Triceps Ext
-
-### E. Cable Overhead Triceps Ext
-
-- Long head is the largest of the three — worth hitting twice a week.
-- Elbows forward and fixed. Deep stretch, full lockout.
-
-*Swap options:* EZ-Bar Skullcrusher · DB Overhead Extension
 
 ---
 

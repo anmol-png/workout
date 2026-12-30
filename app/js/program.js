@@ -111,7 +111,7 @@ export const EXERCISES = [
   {
     id: 'leg-press', day: 'legs', order: 'B', name: 'Leg Press',
     muscles: { primary: ['quads'], secondary: ['glutes'] },
-    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 90,
+    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 120,
     increment: INCREMENT.LEGPRESS, unit: 'machine', startLoad: 100,
     cues: [
       'Feet shoulder-width, mid-platform.',
@@ -124,7 +124,7 @@ export const EXERCISES = [
   {
     id: 'leg-extension', day: 'legs', order: 'C1', supersetGroup: 'C', name: 'Leg Extension',
     muscles: { primary: ['quads'], secondary: [] },
-    sets: 3, repRange: [12, 15], rpe: [8, 9], restSec: 75,
+    sets: 3, repRange: [12, 15], rpe: [8, 9], restSec: 20,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
     cues: [
       'The only exercise here that targets rectus femoris — squats leave it partly shortened.',
@@ -136,7 +136,7 @@ export const EXERCISES = [
   {
     id: 'seated-leg-curl', day: 'legs', order: 'C2', supersetGroup: 'C', name: 'Seated Leg Curl',
     muscles: { primary: ['hamstrings'], secondary: [] },
-    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 20,
+    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 90,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
     cues: [
       'Seated (hip flexed) = more hamstring stretch than lying. Evidence favours it.',
@@ -147,7 +147,7 @@ export const EXERCISES = [
   {
     id: 'standing-calf-raise', day: 'legs', order: 'D1', supersetGroup: 'D', name: 'Standing Calf Raise',
     muscles: { primary: ['calves'], secondary: [] },
-    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 75,
+    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 20,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
     cues: [
       'Tempo IS the exercise: 2s stretch at the bottom, 1s pause at the top.',
@@ -195,7 +195,7 @@ export const EXERCISES = [
   {
     id: 'db-shoulder-press', day: 'push', order: 'C', name: 'Seated DB Shoulder Press',
     muscles: { primary: ['frontDelts', 'sideDelts'], secondary: ['triceps'] },
-    sets: 3, repRange: [8, 12], rpe: [7, 8], restSec: 90,
+    sets: 3, repRange: [8, 12], rpe: [7, 8], restSec: 120,
     increment: INCREMENT.DUMBBELL, unit: 'dumbbell', startLoad: 15,
     cues: [
       'Press slightly in front of the head, never behind.',
@@ -215,27 +215,38 @@ export const EXERCISES = [
     substitutes: ['Cable Lateral Raise', 'Machine Lateral Raise'],
   },
   {
-    id: 'triceps-pushdown', day: 'push', order: 'D2', supersetGroup: 'D', name: 'Cable Triceps Pushdown',
+    id: 'cable-overhead-ext', day: 'push', order: 'D2', supersetGroup: 'D', name: 'Cable Overhead Triceps Ext',
     muscles: { primary: ['triceps'], secondary: [] },
-    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 60,
+    // THREE sets, and the pushdown below dropped to two to pay for them. Maeo et al. (Eur J Sport
+    // Sci 2022) trained one arm overhead and one with the arm by the side, same cable, same reps:
+    // the long head grew 28.5% overhead against 19.6% neutral, on LOWER absolute loads. The long
+    // head crosses the shoulder, so only the overhead position puts it under stretch, and it is
+    // the largest of the three heads. The pushdown cannot reach it in that position at all.
+    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 75,
+    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 17.5,
+    cues: [
+      'The load will feel light next to a pushdown. That is the point — it is lighter BECAUSE the',
+      'long head is stretched, and that is the position it grows in. Do not chase the number.',
+      'Elbows forward and fixed, upper arms beside the ears. Deep stretch, full lockout.',
+      'If the shoulder complains overhead, use a lower cable and lean away instead of going',
+      'straight overhead — same stretch on the long head, less shoulder flexion.',
+    ],
+    substitutes: ['EZ-Bar Skullcrusher', 'DB Overhead Extension', 'Cross-body Cable Extension'],
+  },
+  {
+    // TWO sets. It lost one to the overhead extension above, which reaches the long head in a
+    // stretched position that this movement cannot. The pushdown stays because the lateral and
+    // medial heads do not need a stretch to grow and this is the safest way to take them to
+    // failure — but it is no longer the bigger of the two.
+    id: 'triceps-pushdown', day: 'push', order: 'E', name: 'Cable Triceps Pushdown',
+    muscles: { primary: ['triceps'], secondary: [] },
+    sets: 2, repRange: [10, 15], rpe: [8, 9], restSec: 60,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 25,
     cues: [
       'Upper arms pinned to your sides. Full lockout.',
       'Zero risk here — take the last set to true failure.',
     ],
     substitutes: ['Bench Dips', 'Single-arm Pushdown', 'Overhead Rope Triceps Ext'],
-  },
-  {
-    id: 'cable-overhead-ext', day: 'push', order: 'E', name: 'Cable Overhead Triceps Ext',
-    muscles: { primary: ['triceps'], secondary: [] },
-    // 2 sets — same reasoning as the curl. The dip above is already a primary triceps movement.
-    sets: 2, repRange: [10, 15], rpe: [8, 9], restSec: 90,
-    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 17.5,
-    cues: [
-      'Long head is the largest of the three — worth hitting twice a week.',
-      'Elbows forward and fixed. Deep stretch, full lockout.',
-    ],
-    substitutes: ['EZ-Bar Skullcrusher', 'DB Overhead Extension'],
   },
   // ----------------------------------------- PULL  (Wednesday)
   {
@@ -265,7 +276,7 @@ export const EXERCISES = [
   {
     id: 'seated-cable-row', day: 'pull', order: 'C', name: 'Seated Cable Row (neutral)',
     muscles: { primary: ['back'], secondary: ['rearDelts', 'biceps'] },
-    sets: 3, repRange: [10, 15], rpe: [8, 8], restSec: 90,
+    sets: 3, repRange: [10, 15], rpe: [8, 8], restSec: 120,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 50,
     cues: [
       'Let the shoulder blades protract fully at the front — real stretch.',
@@ -313,7 +324,7 @@ export const EXERCISES = [
   {
     id: 'rdl', day: 'lower', order: 'A', name: 'Romanian Deadlift',
     muscles: { primary: ['hamstrings', 'glutes'], secondary: ['back'] },
-    sets: 4, repRange: [6, 10], rpe: [7, 8], restSec: 120,
+    sets: 4, repRange: [6, 10], rpe: [7, 8], restSec: 150,
     increment: INCREMENT.BARBELL, unit: 'barbell', startLoad: 50,
     cues: [
       'SOFT knees, not bent. This is a hinge, not a squat.',
@@ -340,7 +351,7 @@ export const EXERCISES = [
   {
     id: 'lying-leg-curl', day: 'lower', order: 'C1', supersetGroup: 'C', name: 'Lying Leg Curl',
     muscles: { primary: ['hamstrings'], secondary: [] },
-    sets: 3, repRange: [8, 12], rpe: [8, 9], restSec: 90,
+    sets: 3, repRange: [8, 12], rpe: [8, 9], restSec: 20,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
     cues: [
       'Lying (hip extended) emphasizes a different part than Wednesday’s seated curl.',
@@ -351,7 +362,7 @@ export const EXERCISES = [
   {
     id: 'seated-calf-raise', day: 'lower', order: 'C2', supersetGroup: 'C', name: 'Seated Calf Raise',
     muscles: { primary: ['calves'], secondary: [] },
-    sets: 3, repRange: [12, 20], rpe: [8, 9], restSec: 20,
+    sets: 3, repRange: [12, 20], rpe: [8, 9], restSec: 90,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
     cues: [
       'Bent knee = SOLEUS, the muscle under the gastroc. Only way to load it.',
@@ -362,7 +373,7 @@ export const EXERCISES = [
   {
     id: 'arms-leg-raise', day: 'lower', order: 'D', name: 'Hanging Leg Raise',
     muscles: { primary: ['core'], secondary: [] },
-    sets: 3, repRange: [8, 15], rpe: [8, 9], restSec: 20,
+    sets: 3, repRange: [8, 15], rpe: [8, 9], restSec: 60,
     increment: INCREMENT.BODYWEIGHT, unit: 'bodyweight', startLoad: 0,
     cues: [
       'CURL THE PELVIS toward the ribs. If you only lift the legs, that is hip flexors, not abs.',
@@ -377,7 +388,7 @@ export const EXERCISES = [
   {
     id: 'machine-chest-press', day: 'upper', order: 'A', name: 'Machine Chest Press',
     muscles: { primary: ['chest'], secondary: ['triceps', 'frontDelts'] },
-    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 20,
+    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 120,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 45,
     cues: [
       'Stabilized = all the effort goes to the chest, and RPE 9 is safe with no spotter.',
@@ -386,20 +397,25 @@ export const EXERCISES = [
     substitutes: ['Pec Deck Fly', 'Cable Fly'],
   },
   {
-    id: 'lat-pulldown', day: 'upper', order: 'B', name: 'Lat Pulldown (wide pronated)',
+    id: 'lat-pulldown', day: 'upper', order: 'B', name: 'Lat Pulldown (medium pronated)',
     muscles: { primary: ['back'], secondary: ['biceps'] },
     sets: 3, repRange: [8, 12], rpe: [8, 8], restSec: 120,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 30,
     cues: [
+      'MEDIUM grip, about 1.5x shoulder width — not the far end of the bar. Andersen et al. (JSCR',
+      '2014) measured 6RM at narrow, medium and wide: narrow and medium both moved more load than',
+      'wide (80 vs 77 kg, p = 0.02) with identical lat activation. Wide grip costs you load and',
+      'returns nothing. Anything between 1x and 2x shoulder width trains the lat the same.',
+      'PRONATED, not underhand — a pronated grip shows higher lat activity than supinated.',
       'Slight backward lean ~15°, held CONSTANT — don’t row it.',
       'Drive the elbows down. Full stretch at the top.',
     ],
-    substitutes: ['Neutral-grip Pulldown', 'Pull-up'],
+    substitutes: ['Neutral-grip Pulldown', 'Wide-grip Pulldown', 'Pull-up'],
   },
   {
     id: 'chest-supported-row', day: 'upper', order: 'C1', supersetGroup: 'C', name: 'Chest-Supported Row',
     muscles: { primary: ['back'], secondary: ['rearDelts', 'biceps'] },
-    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 90,
+    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 20,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 36,
     cues: [
       'Chest pad removes the lower back entirely — no spinal fatigue two days before Lower.',
@@ -410,7 +426,7 @@ export const EXERCISES = [
   {
     id: 'machine-lateral-raise', day: 'upper', order: 'C2', supersetGroup: 'C', name: 'Machine Lateral Raise',
     muscles: { primary: ['sideDelts'], secondary: [] },
-    sets: 2, repRange: [12, 20], rpe: [8, 9], restSec: 60,
+    sets: 2, repRange: [12, 20], rpe: [8, 9], restSec: 90,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
     cues: [
       'TWO sets, not three, and that is the shoulder cap talking — see VOLUME_TARGETS.sideDelts.',
@@ -438,7 +454,7 @@ export const EXERCISES = [
   {
     id: 'arms-pushdown', day: 'upper', order: 'D2', supersetGroup: 'D', name: 'Triceps Pushdown (rope)',
     muscles: { primary: ['triceps'], secondary: [] },
-    sets: 2, repRange: [10, 15], rpe: [8, 9], restSec: 20,
+    sets: 2, repRange: [10, 15], rpe: [8, 9], restSec: 75,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 25,
     cues: [
       'Third triceps movement, and the one that trains the SHORT head — the overhead extension',

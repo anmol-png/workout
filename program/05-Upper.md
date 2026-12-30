@@ -1,6 +1,6 @@
 # Upper — Saturday
 
-> Chest · Back · Delts · Arms · **16 working sets** · ~36 min including warm-up.
+> Chest · Back · Delts · Arms · **16 working sets** · ~40 min including warm-up.
 
 ## Why it is ordered this way
 
@@ -19,12 +19,12 @@
 
 | | Exercise | Sets × Reps | RPE | Rest |
 |---|---|---|---|---|
-| **A** | Machine Chest Press | 3 × 10–15 | 8–9 | 20 s |
-| **B** | Lat Pulldown (wide pronated) | 3 × 8–12 | 8 | 2 min |
-| **C1** | Chest-Supported Row | 3 × 10–15 | 8–9 | 1.5 min |
-| **C2** | Machine Lateral Raise | 2 × 12–20 | 8–9 | 1 min |
+| **A** | Machine Chest Press | 3 × 10–15 | 8–9 | 2 min |
+| **B** | Lat Pulldown (medium pronated) | 3 × 8–12 | 8 | 2 min |
+| **C1** | Chest-Supported Row | 3 × 10–15 | 8–9 | 20 s |
+| **C2** | Machine Lateral Raise | 2 × 12–20 | 8–9 | 1.5 min |
 | **D1** | EZ-Bar Curl | 3 × 10–15 | 8–9 | 15 s |
-| **D2** | Triceps Pushdown (rope) | 2 × 10–15 | 8–9 | 20 s |
+| **D2** | Triceps Pushdown (rope) | 2 × 10–15 | 8–9 | 1.3 min |
 
 ## Execution notes
 
@@ -35,12 +35,17 @@
 
 *Swap options:* Pec Deck Fly · Cable Fly
 
-### B. Lat Pulldown (wide pronated)
+### B. Lat Pulldown (medium pronated)
 
+- MEDIUM grip, about 1.5x shoulder width — not the far end of the bar. Andersen et al. (JSCR
+- 2014) measured 6RM at narrow, medium and wide: narrow and medium both moved more load than
+- wide (80 vs 77 kg, p = 0.02) with identical lat activation. Wide grip costs you load and
+- returns nothing. Anything between 1x and 2x shoulder width trains the lat the same.
+- PRONATED, not underhand — a pronated grip shows higher lat activity than supinated.
 - Slight backward lean ~15°, held CONSTANT — don’t row it.
 - Drive the elbows down. Full stretch at the top.
 
-*Swap options:* Neutral-grip Pulldown · Pull-up
+*Swap options:* Neutral-grip Pulldown · Wide-grip Pulldown · Pull-up
 
 ### C1. Chest-Supported Row
 

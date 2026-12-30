@@ -22,10 +22,10 @@
 | | Exercise | Sets × Reps | RPE | Rest |
 |---|---|---|---|---|
 | **A** | Barbell Back Squat | 4 × 5–8 | 7–8 | 3 min |
-| **B** | Leg Press | 3 × 10–15 | 8–9 | 1.5 min |
-| **C1** | Leg Extension | 3 × 12–15 | 8–9 | 1.3 min |
-| **C2** | Seated Leg Curl | 3 × 10–15 | 8–9 | 20 s |
-| **D1** | Standing Calf Raise | 3 × 10–15 | 8–9 | 1.3 min |
+| **B** | Leg Press | 3 × 10–15 | 8–9 | 2 min |
+| **C1** | Leg Extension | 3 × 12–15 | 8–9 | 20 s |
+| **C2** | Seated Leg Curl | 3 × 10–15 | 8–9 | 1.5 min |
+| **D1** | Standing Calf Raise | 3 × 10–15 | 8–9 | 20 s |
 | **D2** | Cable Crunch | 3 × 10–15 | 8–9 | 1.3 min |
 
 ## Execution notes

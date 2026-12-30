@@ -170,6 +170,53 @@ section('Program data');
     }
   }
 
+  // ── Rest intervals. Two separate rules, and the restructure broke both: exercises were moved
+  // between days carrying the restSec from their OLD position, which inverted two supersets and
+  // left the Upper day opening on a 20 s rest between sets of machine chest press.
+  //
+  // 1. Inside a superset the UI reads the LAST member's restSec as the rest for the whole round
+  //    (today.js: `group[group.length - 1].restSec`) and shows the others as the transition
+  //    between movements. So every member but the last must be short, and the last must not be.
+  // 2. A straight set needs at least 60 s. Resting under a minute measurably costs hypertrophy;
+  //    the pooled estimates put the useful range at roughly 90-120 s and find little beyond that,
+  //    mostly because longer rest buys more total work rather than being magic in itself.
+  for (const d of DAYS) {
+    const list = exercisesForDay(d.key);
+    const groups = {};
+    for (const ex of list) {
+      if (ex.supersetGroup) (groups[ex.supersetGroup] ||= []).push(ex);
+    }
+    for (const [g, mem] of Object.entries(groups)) {
+      for (const ex of mem.slice(0, -1)) {
+        ok(`${d.key} ${g}: ${ex.order} is a transition, not a rest`, ex.restSec <= 30, `${ex.restSec}s`);
+      }
+      const last = mem[mem.length - 1];
+      ok(`${d.key} ${g}: ${last.order} carries the round's rest`, last.restSec >= 60, `${last.restSec}s`);
+    }
+    for (const ex of list) {
+      if (ex.supersetGroup || ex.isFinisher) continue;
+      if (d.key === 'recover') continue;        // the injury block is deliberately low-rest
+      ok(`${d.key} ${ex.order}: straight sets rest >= 60 s`, ex.restSec >= 60, `${ex.name} ${ex.restSec}s`);
+    }
+    // The first lift of a day is the heaviest thing in it and never rests under two minutes.
+    const first = list.find((e) => !e.isFinisher);
+    if (first && d.key !== 'recover') {
+      ok(`${d.key}: opens with >= 120 s rest`, first.restSec >= 120, `${first.name} ${first.restSec}s`);
+    }
+  }
+
+  // The overhead extension outranks the pushdown on Push, and that is a deliberate, sourced call:
+  // Maeo et al. 2022 grew the triceps long head 28.5% overhead against 19.6% with the arm neutral,
+  // on lower loads. If someone ever "tidies" these back to equal sets, this fails.
+  {
+    const over = getExercise('cable-overhead-ext');
+    const down = getExercise('triceps-pushdown');
+    ok('overhead extension carries more sets than the pushdown', over.sets > down.sets,
+      `overhead ${over.sets}, pushdown ${down.sets}`);
+    const push = exercisesForDay('push');
+    ok('…and comes first of the two', push.findIndex((e) => e.id === 'cable-overhead-ext') < push.findIndex((e) => e.id === 'triceps-pushdown'));
+  }
+
   // Double progression needs ROOM. With a 2-rep band you must add a rep on every set at once to
   // earn an increment, which on a bad week means the load never moves at all — the lift reads as
   // stalled when the programming, not the athlete, is the constraint.

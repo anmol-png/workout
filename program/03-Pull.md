@@ -1,6 +1,6 @@
 # Pull — Wednesday
 
-> Back · Rear Delts · Biceps · **17 working sets** · ~48 min including warm-up.
+> Back · Rear Delts · Biceps · **17 working sets** · ~49 min including warm-up.
 
 ## Why it is ordered this way
 
@@ -22,7 +22,7 @@
 |---|---|---|---|---|
 | **A** | Weighted Pull-up | 3 × 5–8 | 8 | 2.5 min |
 | **B** | Barbell Row | 3 × 8–12 | 8 | 2 min |
-| **C** | Seated Cable Row (neutral) | 3 × 10–15 | 8 | 1.5 min |
+| **C** | Seated Cable Row (neutral) | 3 × 10–15 | 8 | 2 min |
 | **D1** | Reverse Pec Deck | 3 × 15–20 | 8–9 | 20 s |
 | **D2** | Incline DB Curl | 3 × 8–12 | 8–9 | 1.4 min |
 | **E** | Cable Rope Hammer Curl | 2 × 10–15 | 8–9 | 1.5 min |
