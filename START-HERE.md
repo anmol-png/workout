@@ -43,20 +43,21 @@ Suggested weights always snap to numbers you can actually load — 5 lb steps on
 
 ## STEP 3 — Your week
 
-You train **3 days**. Same days every week.
+You train **5 days**. Same days every week.
 
 | Day | What |
 |---|---|
-| **Monday** | Day A — Legs & Push (squat, bench) |
-| Tuesday | **Rest** |
-| **Wednesday** | Day B — Legs & Pull (RDL, pull-ups) |
+| **Monday** | Legs (squat, leg press) |
+| **Tuesday** | Push (bench, incline, delts, triceps) |
+| **Wednesday** | Pull (pull-ups, rows, biceps) |
 | Thursday | **Rest** |
-| Friday | **Rest** |
-| **Saturday** | Day C — Upper (chest, back, arms) |
+| **Friday** | Lower (RDL, hack squat) |
+| **Saturday** | Upper (machines, cables, arms) |
 | Sunday | **Rest** |
 
-Three days, not five, because three is what you actually train — that is what nineteen weeks of
-your own log says, and a five-day plan attended three days a week trains nothing twice.
+**If you only get three days in, do Monday, Tuesday and Wednesday.** Those three are the whole
+Push/Pull/Legs on their own — every muscle gets one exposure and nothing needs rewriting. Friday
+and Saturday are what take it to two exposures each, which is where the size comes from.
 
 Legs go first because they're the part you're chasing, and Monday is the only day that always
 follows two rest days. Train the priority when you're freshest. Legs appear again on Wednesday —

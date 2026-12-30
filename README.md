@@ -1,4 +1,4 @@
-# Training Program — 3-Day Full Body + Progress Tracker
+# Training Program — 5-Day Push / Pull / Legs + Progress Tracker
 
 > ### 👉 New here? Read **[START-HERE.md](START-HERE.md)** — just the steps, no theory.
 > Everything else in this repo is the reasoning behind those steps.
@@ -17,16 +17,18 @@ everything you do.
 
 | Day | Session | Emphasis |
 |---|---|---|
-| **Mon** | [Day A — Legs & Push](program/01-Day-A.md) | Squat · Bench · Quads · Delts |
-| Tue | Rest | Walk |
-| **Wed** | [Day B — Legs & Pull](program/02-Day-B.md) | Hinge · Pull-up · Hams · Back |
+| **Mon** | [Legs](program/01-Legs.md) | Squat · Quads · Hams · Calves |
+| **Tue** | [Push](program/02-Push.md) | Chest · Delts · Triceps |
+| **Wed** | [Pull](program/03-Pull.md) | Back · Rear Delts · Biceps |
 | Thu | Rest | Walk |
-| Fri | Rest | Walk |
-| **Sat** | [Day C — Upper](program/03-Day-C.md) | Chest · Back · Delts · Arms |
+| **Fri** | [Lower](program/04-Lower.md) | Hinge · Hams · Quads · Calves |
+| **Sat** | [Upper](program/05-Upper.md) | Chest · Back · Delts · Arms |
 | Sun | Rest | Walk |
 
-Three days, with a rest day between every one. Every muscle is trained **2×/week**, and a missed
-session costs a third of a muscle's week rather than all of it.
+**The first three days are the complete Push/Pull/Legs.** Train Monday to Wednesday and every
+muscle has had one exposure and the week still makes sense; Friday and Saturday lift it to two
+exposures each. A bad week degrades to a coherent PPL rather than to a fragment — which matters,
+because nineteen weeks of log say attendance is three days, not five.
 
 **Rebuilt 26 Dec 2026**, from 32 logged sessions rather than from theory. The five-day PPLUL split
 it replaces was attended three days a week throughout; December delivered 15 weekly sets to the
@@ -44,7 +46,7 @@ around an injury. Neither is scheduled.
 | File | What's in it |
 |---|---|
 | **[00-Program-Overview.md](program/00-Program-Overview.md)** | Split rationale, weekly volume table, double progression, RPE, the 6-week mesocycle, autoregulation. **Read this first.** |
-| [01-Day-A.md](program/01-Day-A.md) · [02-Day-B.md](program/02-Day-B.md) · [03-Day-C.md](program/03-Day-C.md) | The three sessions, with the reasoning behind every set, rep, RPE and load, plus cues and substitutes. |
+| [01-Legs.md](program/01-Legs.md) · [02-Push.md](program/02-Push.md) · [03-Pull.md](program/03-Pull.md) · [04-Lower.md](program/04-Lower.md) · [05-Upper.md](program/05-Upper.md) | The five sessions, with the reasoning behind every set, rep, RPE and load, plus cues and substitutes. |
 | **[06-Nutrition.md](program/06-Nutrition.md)** | Calorie and protein targets, the self-correcting bodyweight feedback loop, an India-friendly protein guide, supplements, sleep. |
 | **[07-Pre-Workout.md](program/07-Pre-Workout.md)** | Energy for a 5:30pm session without wrecking sleep — the 4pm fuelling meal, caffeine timing maths, creatine and citrulline, and what to skip. |
 | [`app/`](app/) | The progress tracker. |

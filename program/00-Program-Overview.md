@@ -1,9 +1,10 @@
-# Program Overview — 3-Day Full Body
+# Program Overview — 5-Day Push / Pull / Legs
 
 > **Built for:** 26M · 82 kg · fully equipped gym · intermediate upper body, **lagging legs** ·
 > 6–7 h sleep · goal = **size first**, blended with strength, athleticism and conditioning.
-> **Rebuilt 26 Dec 2026** from 32 logged sessions. The previous 5-day PPLUL split is retired —
-> see §1 for exactly why.
+> **Rebuilt 30 Dec 2026** from 32 logged sessions, on a commitment to train five days a week.
+> The three-day full-body block it replaces lasted four days; the findings behind that rebuild are
+> still what shape this one — see §1.
 
 ---
 
@@ -11,46 +12,65 @@
 
 | Day | Session | Emphasis |
 |---|---|---|
-| **Mon** | [Day A — Legs & Push](01-Day-A.md) | Squat · Bench · Quads · Delts |
-| Tue | Rest | Walk, 8–10k steps |
-| **Wed** | [Day B — Legs & Pull](02-Day-B.md) | Hinge · Pull-up · Hams · Back |
+| **Mon** | [Legs](01-Legs.md) | Squat · Quads · Hams · Calves |
+| **Tue** | [Push](02-Push.md) | Chest · Delts · Triceps |
+| **Wed** | [Pull](03-Pull.md) | Back · Rear Delts · Biceps |
 | Thu | Rest | Walk, 8–10k steps |
-| Fri | Rest | Walk, 8–10k steps |
-| **Sat** | [Day C — Upper](03-Day-C.md) | Chest · Back · Delts · Arms |
+| **Fri** | [Lower](04-Lower.md) | Hinge · Hams · Quads · Calves |
+| **Sat** | [Upper](05-Upper.md) | Chest · Back · Delts · Arms |
 | Sun | Rest | Walk, 8–10k steps |
 
-Plus **Arms & Core** as an optional fourth session, and the **Cardio & Core** block for training
-around an injury. Neither is scheduled.
+Plus the **Cardio & Core** block for training around an injury. It is not scheduled.
 
-### Why the 5-day split was retired
+### The one design decision everything else follows from
 
-Not on theory. On 32 logged sessions between 13 Aug and 23 Dec 2026:
+**The first three days are the complete Push/Pull/Legs.** Train Monday to Wednesday and every
+muscle in the body has had one exposure and the week is coherent. Friday and Saturday are what
+lift it from one exposure to two, which is where the hypertrophy evidence sits.
 
-- **Attendance was three days a week, never five.** December: 10 sessions in 23 days.
-- **The Lower day was trained 0 times out of 32.** Hip thrust, Bulgarian split squat, leg
-  extension, seated calf raise — prescribed for five months, performed never.
-- **16 of 48 prescribed exercises had never been performed once**, including the hang power clean
-  and the ab wheel. The pattern in what got skipped is consistent: anything novel or technical.
-- A five-day split attended three days delivered, in December, **15.0 weekly sets to the triceps
-  and 4.2 to the quads**, and trained **nothing** twice a week — most muscles got 0.9 to 1.8
-  sessions. The program was written to put 39% of all work on legs. It delivered the inverse,
-  because Arms was the biggest day in it at 26 sets and the one picked up with a spare session.
+That ordering is not cosmetic. The log says attendance has been **three days a week since August,
+never five**, with a 71-day gap in it, and the three-day rebuild of 26 Dec existed for exactly that
+reason. Going to five days is the opposite bet — so the week is built to lose its last two days
+without breaking. A bad week degrades to a complete PPL instead of to an incoherent fragment, and
+nothing has to be rewritten when it happens.
 
-### Why three days fixes it
+Legs leads the week instead of Push, against the usual P/P/L ordering. Legs is the priority that
+went **0 for 32 sessions** on the old Lower day and averaged **4.2 weekly sets** in December
+against a 10-set floor, and Monday is the weekday with the best attendance in the log. The split is
+unchanged; only its starting point is.
+
+### What the 32 logged sessions established, and still constrain
+
+- **Triceps ran at 15.0 weekly sets and quads at 4.2.** A separate 26-set Arms day was the biggest
+  session in the program and the one picked up with a spare slot. There is no Arms day now: arm
+  work is folded into Push, Pull and Upper, and triceps sit at 5 direct sets a week.
+- **Rear delts averaged 2.3 weekly sets**, the lowest number in the whole log. They now get 3
+  direct sets plus row spillover on two days.
+- **The Lower day was trained 0 times out of 32.** The hip thrust, the Bulgarian split squat and
+  the hang power clean stay retired — five months prescribed, zero performed. Lower is rebuilt
+  around the RDL and the hack squat instead.
+- **27% of every set logged was at RPE 10.** Ceilings are 8 on compounds, 9 on isolations, and
+  double progression requires the top of the range *at or below* the ceiling — which is why the
+  pushdown sat at 30–35 kg from August to December.
+- **The shoulder injured in September is the joint whose press regressed in December** (18 kg × 12
+  @ RPE 8 on the 4th, × 7 @ RPE 10 ten days later). Side delts are capped at 8 weekly sets and the
+  shoulder press is never the first lift of a session.
+
+### Why this shape rather than another five-day
 
 - **Split shape is not the lever.** Ramos-Campo et al., *J Strength Cond Res* 2024 (14 studies,
   392 people): with weekly sets equated, split and full-body routines produce statistically
   indistinguishable gains. Frequency is not magic either — Schoenfeld's 2016 meta-analysis
   favoured 2×/week, but his own 2019 reanalysis found no difference once volume was equated.
-- **Distribution is the lever.** Three days is the only shape that fits 10+ weekly sets into every
-  muscle on three sessions. Everything is now trained on two of the three days.
-- **A missed session costs a third of a muscle's week, not all of it.** This matters more than
-  anything else in the rebuild: the log contains a 71-day gap, 23 Sep to 3 Dec.
-- **A rest day between every session.** Mon / Wed / Sat, so no session runs on the last one's
-  fatigue.
-- **Legs open the week**, as before and for the same reason: Monday follows two rest days, and a
-  priority muscle trained last on accumulated fatigue stays lagging.
-- **Day C carries no barbell legs at all**, so Saturday never interferes with Monday's squat.
+- **Distribution is the lever**, and five days is what lets every muscle reach two exposures
+  without any session exceeding 19 sets. PPL run three days gives one exposure each; PPL run six
+  gives two but demands six. PPL + Upper/Lower is the five-day shape that gets two.
+- **Lower is deliberately not a second Legs day.** Every movement in it differs from Monday's, so
+  the second lower exposure four days later is fresh stimulus rather than a repeat at 70%.
+- **Same-muscle sessions never sit closer than two days apart.** Legs/Lower are four days apart,
+  Push/Upper four, Pull/Upper three. Legs sits the day before Push because they share nothing.
+- **Upper is last on purpose** — the machine-and-cable day, the lowest joint stress of the five,
+  placed where four days of accumulated fatigue make that matter most.
 
 ---
 
@@ -68,21 +88,22 @@ These are the exact numbers the tracker computes:
 
 | Muscle | Sets/wk | Days | Where |
 |---|---|---|---|
-| **Quads** | **10** | 2 | A: squat 4 + leg press 3 · B: leg extension 3 |
-| **Hamstrings** | **11** | 2 | A: leg curl 3 · B: RDL 3 + lying curl 3 · squat spillover |
-| Glutes | 6.5 | 2 | RDL 3 direct · squat and leg press spillover |
-| Calves | 6 | 2 | A: standing 3 · C: seated 3 |
-| Chest | 10 | 2 | A: bench 4 · C: incline 3 + machine 3 |
-| Back | 13.5 | 2 | B: pull-up 3 + row 3 · C: pulldown 3 + CSR 3 · RDL spillover |
-| Side delts | 6 | 2 | A: shoulder press 3 · C: lateral raise 3 |
-| Rear delts | 6 | 2 | B: reverse pec deck 3 + row spillover |
+| **Quads** | **13** | 2 | Legs: squat 4 + leg press 3 + extension 3 · Lower: hack squat 3 |
+| **Hamstrings** | **12** | 2 | Legs: seated curl 3 · Lower: RDL 4 + lying curl 3 · squat spillover |
+| Glutes | 9 | 2 | Lower: RDL 4 direct · squat, leg press and hack spillover |
+| Calves | 6 | 2 | Legs: standing 3 (gastroc) · Lower: seated 3 (soleus) |
+| Chest | 10 | 2 | Push: bench 4 + incline 3 · Upper: machine press 3 |
+| Back | 17 | 2 | Pull: pull-up 3 + barbell row 3 + cable row 3 · Upper: pulldown 3 + CSR 3 |
+| Side delts | 8 | 2 | Push: shoulder press 3 + laterals 3 · Upper: machine laterals 2 |
+| Rear delts | 7.5 | 2 | Pull: reverse pec deck 3 · row spillover on both days |
 | Front delts | 8 | 2 | All pressing |
-| Biceps | 10 | 2 | 4 direct (B, C) + every pull |
-| Triceps | 10.5 | 2 | 4 direct (A, C) + every press |
-| Core | 2 | 1 | Compound bracing only — direct work is on the optional days |
+| Biceps | 15.5 | 2 | Pull: incline curl 3 + hammer 2 · Upper: EZ curl 3 · every pull |
+| Triceps | 13.5 | 2 | Push: pushdown 3 + overhead 2 · Upper: pushdown 2 · every press |
+| Core | 8 | 2 | Legs: cable crunch 3 · Lower: leg raise 3 · squat bracing |
 
-**63 working sets a week across three sessions**, 27.5 of them on legs. Every muscle the program
-claims to train is trained **twice**, which is the single thing the old split never managed.
+**86 working sets a week across five sessions**, 35 of them on legs — 41% of the program, against
+the 20% the old split actually delivered. Every muscle is trained **twice**, and every muscle is
+also covered by the Monday–Wednesday PPL on its own.
 
 > **Two bands were lowered deliberately, and the code says so.** **Glutes** to 6–16, because no
 > direct glute isolation survives — the hip thrust was the one prescribed, and it was performed
@@ -91,9 +112,9 @@ claims to train is trained **twice**, which is the single thing the old split ne
 > the shoulder injured in September is the joint whose press regressed in December (18 kg × 12
 > @ RPE 8 on the 4th, × 7 @ RPE 10 ten days later).
 
-> **Arms dropped from 26 sets to 17 on the optional day.** They still accumulate to ~10 counted
-> sets each through spillover. The 26-set version is the direct reason triceps outranked quads
-> nearly four to one.
+> **There is no Arms day.** Arm work lives on Push, Pull and Upper, where it costs nothing extra
+> because the compounds have already paid most of the bill. The 26-set standalone Arms day is the
+> direct reason triceps outranked quads nearly four to one.
 
 > **RPE ceilings are now 8 on compounds, 9 on isolations.** 27% of every set logged was at RPE 10,
 > and double progression requires the top of the range *at or below* the ceiling — so the

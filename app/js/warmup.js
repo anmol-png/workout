@@ -18,48 +18,34 @@
 
 /** Per-session general warm-up. ~5–8 minutes, before the first ramp set. */
 export const WARMUP = {
-  'fb-a': [
-    ['3 min easy bike', 'Core temperature — cold hips squat badly and cold shoulders press worse'],
-    ['Leg swings × 10/side, front-to-back and across', 'Opens the hips for the squat, which is the first thing you touch'],
-    ['Bodyweight squats × 10, slow to depth', 'Rehearses the pattern before any load goes on the bar'],
-    ['Band pull-aparts × 20', 'Sets the upper back so the bench and the shoulder press both have a base'],
-    ['Shoulder dislocates × 10', 'The shoulder press is late in this session — warm it early anyway'],
-  ],
-  'fb-b': [
-    ['3 min easy bike or rower', 'Core temperature and blood flow'],
-    ['Cat-cow × 10', 'Gets the spine moving before you hinge under load'],
-    ['Bodyweight hip hinge × 10, hands on hips', 'Teaches the RDL groove — hips back, not knees forward'],
-    ['Glute bridges × 15', 'Wakes the glutes so the RDL is not all lower back'],
-    ['Dead hang × 20–30 s', 'Opens the lats and wakes the grip before pull-ups'],
-  ],
-  'fb-c': [
-    ['3 min easy bike or rower', 'Core temperature'],
-    ['Band pull-aparts × 20 + shoulder circles', 'Everything today is upper body — warm the joint that does all of it'],
-    ['Scap push-ups × 10, scap pull-ups × 8', 'Sets the shoulder blades for both pressing and pulling'],
-    ['Light set of the incline press', 'Grooves the first pattern before loading it'],
+  legs: [
+    ['4 min easy bike or incline walk', 'Cold hips and knees squat badly, and the squat is the first thing you touch all week'],
+    ['Leg swings × 10/leg, front-back and side-side', 'Opens the hips for depth'],
+    ['Bodyweight squats × 12, slow, full depth', 'Grooves the pattern, mobilises ankles and hips'],
+    ['Glute bridges × 15', 'CRITICAL — activates glutes so they fire during the squat instead of letting quads and lower back take over'],
   ],
   push: [
     ['3 min easy bike or rower', 'Raise core temperature — cold joints press badly'],
     ['Band pull-aparts × 20', 'Wakes the upper back so your shoulders sit in a safe position'],
-    ['Shoulder dislocates / pass-throughs × 10', 'Opens the shoulder girdle for pressing'],
+    ['Shoulder dislocates / pass-throughs × 10', 'Opens the shoulder girdle — and this is the shoulder that was hurt in September'],
     ['Scap push-ups × 10', 'Teaches the shoulder blades to set properly'],
   ],
   pull: [
     ['3 min easy bike or rower', 'Core temperature and blood flow'],
     ['Band pull-aparts × 20', 'Primes rear delts and mid-back — the muscles that should drive your rows'],
-    ['Dead hang × 20–30 s', 'Decompresses the spine, opens the lats, wakes up your grip'],
+    ['Dead hang × 20–30 s', 'Decompresses the spine, opens the lats, wakes up your grip before pull-ups'],
     ['Scap pull-ups × 8', 'Teaches you to pull from the shoulder blades, not the arms'],
   ],
-  legs: [
-    ['4 min easy bike or incline walk', 'Cold hips and knees squat badly'],
-    ['Leg swings × 10/leg, front-back and side-side', 'Opens the hips for depth'],
-    ['Bodyweight squats × 12, slow, full depth', 'Grooves the pattern, mobilises ankles and hips'],
-    ['Glute bridges × 15', 'CRITICAL — activates glutes so they fire during the squat instead of letting quads and lower back take over'],
-    ['Empty bar: 5 high pulls, then 5 hang cleans', 'Cleans are a skill before they are a lift — rehearse the catch with nothing on the bar, every single session'],
+  lower: [
+    ['3–4 min easy bike', 'Core temperature'],
+    ['Cat-cow × 10', 'Gets the spine moving before you hinge under load'],
+    ['Bodyweight hip hinge × 10, hands on hips', 'Teaches the RDL groove — hips back, not knees forward'],
+    ['Glute bridges × 15, then single-leg × 8/side', 'Wakes the glutes before they are the day’s prime mover — the most important item here'],
+    ['Leg swings × 10/leg', 'Hip mobility for the hinge, four days after the squat'],
   ],
   upper: [
     ['3 min easy bike or rower', 'Core temperature and blood flow'],
-    ['Band pull-aparts × 20 + shoulder circles', 'Shoulders are doing their second session this week — warm them properly'],
+    ['Band pull-aparts × 20 + shoulder circles', 'Day five of five — the shoulder has pressed and pulled all week, warm it like it matters'],
     ['Scap push-ups × 10, scap pull-ups × 8', 'Sets the shoulder blades for both pressing and pulling'],
   ],
   recover: [
@@ -69,20 +55,8 @@ export const WARMUP = {
     ['Heel taps × 8/side, slow', 'The easiest dead bug there is — a rehearsal of the brace, without spending the working sets'],
     ['SHOULDER: nothing overhead, no hanging, no weight through the hands', 'The whole point of this block is to let it settle'],
   ],
-  arms: [
-    ['3 min easy bike or rower', 'Core temperature and blood flow'],
-    ['Band pull-aparts × 20', 'Shoulders and upper back before pressing and curling'],
-    ['Elbow circles + light band curls × 15', 'Warms the elbow joint — the one that complains on heavy curls and extensions'],
-    ['1–2 light sets of the close-grip bench', 'Grooves the pattern before loading it'],
-    ['Dead bug × 10 each side', 'Teaches the ribs-down brace the ab wheel depends on — do it before you need it'],
-  ],
-  lower: [
-    ['3–4 min easy bike', 'Core temperature'],
-    ['Glute bridges × 15, then single-leg × 8/side', 'Wakes the glutes before they are the day’s prime mover — the most important item here'],
-    ['Leg swings × 10/leg', 'Hip mobility for the hinge and split squat'],
-    ['Bodyweight split squats × 8/leg', 'Rehearses balance and the single-leg pattern'],
-  ],
 };
+
 
 /** Round to something you can actually load. */
 function roundTo(n, step) {

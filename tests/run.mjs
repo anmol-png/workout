@@ -20,7 +20,7 @@ globalThis.CustomEvent = class { constructor(t, o) { this.type = t; Object.assig
 const APP = process.env.APP_DIR || '/Users/anmolkhilwani/workout/app/js';
 const { computeNextTarget, earnedIncrement, ACTION, isStalled, describePerformance, projectSets: projectSetsFn } = await import(`${APP}/progression.js`);
 const { computePlates, nearestLoadable } = await import(`${APP}/plates.js`);
-const { getExercise, EXERCISES, DAYS, exercisesForDay, videosFor } = await import(`${APP}/program.js`);
+const { getExercise, EXERCISES, DAYS, MUSCLES, exercisesForDay, videosFor } = await import(`${APP}/program.js`);
 const statsMod = await import(`${APP}/stats.js`);
 const store = await import(`${APP}/store.js`);
 
@@ -42,10 +42,28 @@ section('Program data');
   ok('35 programmed exercises', EXERCISES.length === 35, `got ${EXERCISES.length}`);
   const ids = EXERCISES.map((e) => e.id);
   eq('all exercise ids unique', ids.length - new Set(ids).size, 0);
-  eq('5 sessions available', DAYS.length, 5);
-  eq('3 of them are programmed weekdays', DAYS.filter((d) => d.weekday).length, 3);
-  eq('the optional days are Arms and the injury block',
-    DAYS.filter((d) => d.optional).map((d) => d.key), ['arms', 'recover']);
+  eq('6 sessions available', DAYS.length, 6);
+  eq('5 of them are programmed weekdays', DAYS.filter((d) => d.weekday).length, 5);
+  eq('the injury block is the only optional day',
+    DAYS.filter((d) => d.optional).map((d) => d.key), ['recover']);
+
+  // The split is Push/Pull/Legs, and the FIRST THREE days are the whole of it. That is the
+  // property the five-day week is built on: attend Monday to Wednesday and nothing has to be
+  // rewritten, because every muscle has had one exposure and the week is a complete PPL.
+  eq('the week opens with the complete PPL',
+    DAYS.filter((d) => d.weekday).slice(0, 3).map((d) => d.key), ['legs', 'push', 'pull']);
+  {
+    const ppl = ['legs', 'push', 'pull'];
+    const hit = new Set();
+    for (const k of ppl) {
+      for (const ex of exercisesForDay(k)) {
+        for (const m of [...ex.muscles.primary, ...ex.muscles.secondary]) hit.add(m);
+      }
+    }
+    for (const m of MUSCLES) {
+      ok(`${m} is covered by the first three days alone`, hit.has(m), `missing on ${ppl.join('/')}`);
+    }
+  }
 
   // The whole premise of the Cardio & Core block: nothing may load the shoulder. Anything
   // hanging, weight-bearing through the hands, or held overhead breaks it.
@@ -103,14 +121,32 @@ section('Program data');
   // has to survive any reshuffle is SPACING: two sessions that hit the same muscle must never sit
   // closer than 2 days, or the second runs on the first's fatigue and the frequency buys nothing.
   const weekdayOf = (k) => DAYS.find((d) => d.key === k).weekday;
-  eq('Day A is Monday', weekdayOf('fb-a'), 1);
-  eq('Tuesday is a rest day', DAYS.some((d) => d.weekday === 2), false);
+  eq('Legs is Monday', weekdayOf('legs'), 1);
   eq('Thursday is a rest day', DAYS.some((d) => d.weekday === 4), false);
   eq('Sunday is a rest day', DAYS.some((d) => d.weekday === 0), false);
-  for (const [a, b] of [['fb-a', 'fb-b'], ['fb-b', 'fb-c'], ['fb-a', 'fb-c']]) {
-    const raw = Math.abs(weekdayOf(a) - weekdayOf(b));
-    const apart = Math.min(raw, 7 - raw);
-    ok(`${a} and ${b} sit >=2 days apart`, apart >= 2, `got ${apart}`);
+
+  // Five training days run back to back, so "two days apart" can no longer be a property of
+  // every pair — Legs sits the day before Push by design. What must still hold is the thing the
+  // spacing rule was always protecting: two sessions that train the SAME muscle hard may never
+  // sit closer than two days, or the second one runs on the first one's fatigue and the extra
+  // frequency buys nothing. That is exactly why Lower is a hinge day and not a second Legs day.
+  {
+    const primaries = (k) => {
+      const s = new Set();
+      for (const ex of exercisesForDay(k)) for (const m of ex.muscles.primary) s.add(m);
+      return s;
+    };
+    const keys = DAYS.filter((d) => d.weekday).map((d) => d.key);
+    for (let i = 0; i < keys.length; i += 1) {
+      for (let j = i + 1; j < keys.length; j += 1) {
+        const a = keys[i]; const b = keys[j];
+        const shared = [...primaries(a)].filter((m) => primaries(b).has(m));
+        if (!shared.length) continue;
+        const raw = Math.abs(weekdayOf(a) - weekdayOf(b));
+        const apart = Math.min(raw, 7 - raw);
+        ok(`${a}/${b} share ${shared.join(',')} and sit >=2 days apart`, apart >= 2, `got ${apart}`);
+      }
+    }
   }
 
   // THE POINT OF THE REBUILD. The five-day split, attended three days a week, delivered 4 weekly
@@ -385,7 +421,7 @@ section('Autoregulation');
 
   eq('plan is STANDARD', autoregulationPlan().label, 'Standard');
 
-  const legs = exercisesForDay('fb-a');
+  const legs = exercisesForDay('legs');
   const cut = applyAutoregulation(legs);
   eq('squat 4 sets → 3', cut.find((e) => e.id === 'back-squat').sets, 3);
   eq('squat RPE 7-8 → 6-7', cut.find((e) => e.id === 'back-squat').rpe, [6, 7]);
@@ -393,7 +429,7 @@ section('Autoregulation');
 
   const before = legs.filter((e) => !e.isFinisher).reduce((n, e) => n + e.sets, 0);
   const after = cut.reduce((n, e) => n + e.sets, 0);
-  console.log(`  Day A volume: ${before} sets → ${after} sets (${Math.round((after / before) * 100)}%)`);
+  console.log(`  Legs volume: ${before} sets → ${after} sets (${Math.round((after / before) * 100)}%)`);
   ok('cut keeps 60-80% of volume', after / before > 0.6 && after / before < 0.85);
   ok('nothing falls below 2 sets', cut.every((e) => e.sets >= 2));
 }
@@ -519,8 +555,10 @@ section('Warm-up — ramp sets');
 
   // An optional session must not inflate the program's prescribed baseline.
   const planned = statsMod.plannedWeeklyVolume();
-  ok('optional Arms excluded from planned volume', planned.chest === 10, `chest ${planned.chest}`);
-  ok('…biceps too', planned.biceps === 10, `biceps ${planned.biceps}`);
+  // The Cardio & Core block carries 14 sets of abs. It is a layoff block, not a session you add
+  // to the week, so none of it may show up in the program's prescribed baseline.
+  ok('optional injury block excluded from planned volume', planned.chest === 10, `chest ${planned.chest}`);
+  ok('…its 14 core sets too', planned.core === 8, `core ${planned.core}`);
 
   const squat = getExercise('back-squat');
   // Ramp count scales with how far there is to climb — a light bar needs fewer steps.
@@ -537,10 +575,14 @@ section('Warm-up — ramp sets');
   eq('bodyweight lift gets an unloaded rehearsal', rampSets(getExercise('weighted-dip'), 0, 20)[0].weight, null);
 
   // Only the opening lifts get ramped; accessories are already warm.
-  const dayA = exercisesForDay('fb-a');
-  ok('Day A ramps the squat and the bench, nothing else',
-    dayA.filter((e, i) => needsRamp(e, i, dayA)).length === 2, `got ${dayA.filter((e, i) => needsRamp(e, i, dayA)).length}`);
-  ok('a late accessory never gets a ramp', !needsRamp(dayA[5], 5, dayA));
+  const legsDay = exercisesForDay('legs');
+  const ramped = (list) => list.filter((e, i) => needsRamp(e, i, list)).map((e) => e.id);
+  eq('Legs ramps the squat and nothing else', ramped(legsDay), ['back-squat']);
+  ok('a late accessory never gets a ramp', !needsRamp(legsDay[5], 5, legsDay));
+  // Pull opens with a bodyweight lift, so nothing has been LOADED until the row — it gets a ramp
+  // too. That branch of needsRamp only fires on a day shaped like this one.
+  eq('Pull ramps the pull-up and the row', ramped(exercisesForDay('pull')), ['pull-up', 'barbell-row']);
+  eq('Push ramps the bench only', ramped(exercisesForDay('push')), ['bench-press']);
 }
 
 // ============================================================ substitutions
@@ -635,24 +677,24 @@ section('Sessions — set counting and duplicate repair');
   store.importJSON(JSON.stringify({
     schemaVersion: 1, profile: {}, dailyLogs: {}, substitutions: {}, exerciseUnits: {}, meta: {},
     sessions: [
-      { id: 'a', date: '2026-08-13', dayKey: 'fb-a', week: 1, notes: 'the real one', entries: [
+      { id: 'a', date: '2026-08-13', dayKey: 'legs', week: 1, notes: 'the real one', entries: [
         many('lat-pulldown', 3), many('weighted-dip', 3), many('ez-bar-curl', 2)] },
-      { id: 'b', date: '2026-08-13', dayKey: 'fb-c', week: 1, notes: '', entries: [
+      { id: 'b', date: '2026-08-13', dayKey: 'upper', week: 1, notes: '', entries: [
         { exerciseId: 'lat-pulldown', sets: [{ weight: null, reps: null, done: false }] }] },
-      { id: 'c', date: '2026-08-13', dayKey: 'fb-c', week: 1, notes: '', entries: [many('lat-pulldown', 3)] },
-      { id: 'd', date: '2026-08-14', dayKey: 'fb-a', week: 1, notes: '', entries: [many('back-squat', 4)] },
+      { id: 'c', date: '2026-08-13', dayKey: 'upper', week: 1, notes: '', entries: [many('lat-pulldown', 3)] },
+      { id: 'd', date: '2026-08-14', dayKey: 'push', week: 1, notes: '', entries: [many('back-squat', 4)] },
     ],
   }));
 
   const sessions = store.getSessions();
   eq('4 records collapse to 2 real workouts', sessions.length, 2);
   const aug13 = sessions.find((x) => x.date === '2026-08-13');
-  eq('dayKey inferred from contents, not the label', aug13.dayKey, 'fb-c');
-  eq('deterministic id', aug13.id, '2026-08-13:fb-c');
+  eq('dayKey inferred from contents, not the label', aug13.dayKey, 'upper');
+  eq('deterministic id', aug13.id, '2026-08-13:upper');
   eq('all 8 sets survive the merge', S.sessionSetCount(aug13), 8);
   eq('richest copy of each exercise kept', aug13.entries.length, 3);
   eq('notes preserved', aug13.notes, 'the real one');
-  eq('a different day is left alone', sessions.find((x) => x.date === '2026-08-14').dayKey, 'fb-a');
+  eq('a different day is left alone', sessions.find((x) => x.date === '2026-08-14').dayKey, 'legs');
 
   const once = store.exportJSON();
   store.importJSON(once);
