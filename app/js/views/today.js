@@ -7,7 +7,7 @@
  */
 
 import {
-  DAYS, exercisesForDay, getDay, dayForWeekday, prescription, getExercise, resolveExercise, isTimed, metricLabel, metricSuffix,
+  DAYS, exercisesForDay, getDay, dayForWeekday, prescription, getExercise, resolveExercise, isTimed, metricLabel, metricSuffix, isConditioningDay,
   videosFor, MUSCLE_LABELS,
 } from '../program.js';
 import * as store from '../store.js';
@@ -83,6 +83,12 @@ function defaultDay() {
   const iso = store.todayISO();
   const pinned = store.getScheduledDay(iso);
   if (pinned) return pinned;
+  // A conditioning day is not something the router ranks. It prescribes no sets, so it has no
+  // shortfall to close and would score zero in any contest it was entered into — which is why it
+  // is kept out of the contest entirely. On Thursday the answer is Intervals and on Sunday it is
+  // Zone 2, and the only remaining question is whether a lift is owed too. The banner answers it.
+  const conditioning = dayForWeekday(new Date().getDay());
+  if (conditioning && isConditioningDay(conditioning)) return conditioning.key;
   const { doneByMuscle, weekSessions } = thisWeek(iso);
   const rec = recommendDay({ today: iso, doneByMuscle, weekSessions });
   if (rec.dayKey) return rec.dayKey;
@@ -122,6 +128,22 @@ export function render(root) {
       ${scheduled ? `The program says ${escapeHtml(scheduled.name)}.` : 'Today is normally a rest day.'}
       <div class="mt"><button class="btn sm" data-act="unpin">Back to the program</button></div>
     </div>`);
+  } else if (scheduled && isConditioningDay(scheduled) && dayKey === scheduled.key) {
+    // Conditioning days get their own banner, because the router's vocabulary does not fit them.
+    // Left to itself it would pick a lifting day, find today's session missing from its ranking
+    // and announce that "Intervals can wait — the anchor comes first", which is both wrong and
+    // the opposite of the intent: this day is not competing with the lifting week.
+    //
+    // The lift is only offered when an ANCHOR session is genuinely unclaimed. On a week running
+    // to plan, Legs/Push/Pull are done by Thursday and no offer appears — Lower sits on Friday
+    // and is not "owed" simply because Friday has not happened yet.
+    const anchorOwed = rec.ranked.find((r) => r.anchor && !r.done && !r.blocked);
+    html.push(`<div class="banner accent">
+      <b>${escapeHtml(scheduled.name)} — ${escapeHtml(scheduled.subtitle)}.</b>
+      <div class="xs muted mt">This one is for the heart and lungs. It owes no muscle any sets and
+      takes none away — 43 studies say concurrent training costs hypertrophy nothing.</div>
+      ${anchorOwed ? `<div class="mt"><button class="btn sm" data-day="${anchorOwed.dayKey}">Lift instead — ${escapeHtml(getDay(anchorOwed.dayKey)?.name || anchorOwed.dayKey)} is still unclaimed</button></div>` : ''}
+    </div>`);
   } else if (!rec.dayKey) {
     html.push(`<div class="banner accent">
       <b>Rest day — ${escapeHtml(rec.why)}.</b> Walk, eat, sleep. Pick a session above to train
@@ -135,9 +157,11 @@ export function render(root) {
       ? `${getDay(blockedRow.dayKey)?.name} trains ${MUSCLE_LABELS[blockedRow.blocked.muscle]?.toLowerCase() || blockedRow.blocked.muscle}, and you trained it ${blockedRow.blocked.days === 1 ? 'yesterday' : `${blockedRow.blocked.days} days ago`}`
       : blockedRow?.done
         ? `${getDay(blockedRow.dayKey)?.name} is already done this week`
-        : scheduled
-          ? `${escapeHtml(scheduled.name)} can wait — the anchor comes first`
-          : 'today is not a scheduled day';
+        : scheduled && isConditioningDay(scheduled)
+          ? `today is ${escapeHtml(scheduled.name)}, which is conditioning — lifting is a bonus`
+          : scheduled
+            ? `${escapeHtml(scheduled.name)} can wait — the anchor comes first`
+            : 'today is not a scheduled day';
     const isPick = rec.dayKey === dayKey;
     html.push(`<div class="banner ${isPick ? 'accent' : 'warn'}">
       <b>${escapeHtml(rec.headline)}</b>

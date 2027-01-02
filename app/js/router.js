@@ -20,7 +20,9 @@
  * and the week's sessions as plain data, so it can be tested against a real backup replay.
  */
 
-import { DAYS, VOLUME_TARGETS, exercisesForDay, dayForWeekday, MUSCLE_LABELS } from './program.js';
+import {
+  DAYS, VOLUME_TARGETS, exercisesForDay, dayForWeekday, MUSCLE_LABELS, isLiftingDay,
+} from './program.js';
 
 /**
  * Two days, because that is what the program's own spacing rule is built on: two sessions that
@@ -58,7 +60,16 @@ function primariesOf(dayKey) {
   return out;
 }
 
-const SCHEDULED = () => DAYS.filter((d) => d.weekday && !d.optional);
+/**
+ * The days this module routes between: the resistance sessions, and only those.
+ *
+ * The conditioning days (Intervals, Zone 2) are deliberately outside it. They prescribe no sets,
+ * so they would score zero against every muscle shortfall and could never be recommended anyway —
+ * but leaving them in would still be wrong in three ways that matter: `owedByMuscle` would count
+ * them as part of what the week plans, `blockedDays` would treat them as fatigue, and "every
+ * session in the week is done" would wait on a bike ride before it would say rest.
+ */
+const SCHEDULED = () => DAYS.filter(isLiftingDay);
 
 /**
  * The anchor: the first three scheduled days, which are the complete Push/Pull/Legs.

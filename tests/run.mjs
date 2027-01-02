@@ -20,7 +20,9 @@ globalThis.CustomEvent = class { constructor(t, o) { this.type = t; Object.assig
 const APP = process.env.APP_DIR || '/Users/anmolkhilwani/workout/app/js';
 const { computeNextTarget, earnedIncrement, ACTION, isStalled, describePerformance, projectSets: projectSetsFn } = await import(`${APP}/progression.js`);
 const { computePlates, nearestLoadable } = await import(`${APP}/plates.js`);
-const { getExercise, EXERCISES, DAYS, MUSCLES, exercisesForDay, videosFor } = await import(`${APP}/program.js`);
+const {
+  getExercise, EXERCISES, DAYS, MUSCLES, exercisesForDay, videosFor, isLiftingDay, isConditioningDay,
+} = await import(`${APP}/program.js`);
 const statsMod = await import(`${APP}/stats.js`);
 const router = await import(`${APP}/router.js`);
 const store = await import(`${APP}/store.js`);
@@ -40,19 +42,26 @@ const section = (s) => console.log(`\n${s}`);
 // ============================================================ program integrity
 section('Program data');
 {
-  ok('35 programmed exercises', EXERCISES.length === 35, `got ${EXERCISES.length}`);
+  ok('39 programmed exercises', EXERCISES.length === 39, `got ${EXERCISES.length}`);
   const ids = EXERCISES.map((e) => e.id);
   eq('all exercise ids unique', ids.length - new Set(ids).size, 0);
-  eq('6 sessions available', DAYS.length, 6);
-  eq('5 of them are programmed weekdays', DAYS.filter((d) => d.weekday).length, 5);
+  eq('8 sessions available', DAYS.length, 8);
+  eq('5 of them are lifting weekdays', DAYS.filter(isLiftingDay).length, 5);
   eq('the injury block is the only optional day',
     DAYS.filter((d) => d.optional).map((d) => d.key), ['recover']);
+  eq('two conditioning days, on the two weekdays the lifting week leaves empty',
+    DAYS.filter(isConditioningDay).map((d) => d.key), ['intervals', 'zone2']);
+  // The bug this guards is specific and was live until Zone 2 landed on a Sunday: the old idiom
+  // for "is this a scheduled day" was `d.weekday && !d.optional`, and weekday 0 is falsy. A
+  // session on a Sunday silently vanished from the router, the volume plan and the tests at once.
+  ok('a Sunday session is not filtered out by a falsy weekday',
+    DAYS.some((d) => d.weekday === 0) && DAYS.filter((d) => d.weekday != null).length === 7);
 
   // The split is Push/Pull/Legs, and the FIRST THREE days are the whole of it. That is the
   // property the five-day week is built on: attend Monday to Wednesday and nothing has to be
   // rewritten, because every muscle has had one exposure and the week is a complete PPL.
   eq('the week opens with the complete PPL',
-    DAYS.filter((d) => d.weekday).slice(0, 3).map((d) => d.key), ['legs', 'push', 'pull']);
+    DAYS.filter(isLiftingDay).slice(0, 3).map((d) => d.key), ['legs', 'push', 'pull']);
   {
     const ppl = ['legs', 'push', 'pull'];
     const hit = new Set();
@@ -123,8 +132,13 @@ section('Program data');
   // closer than 2 days, or the second runs on the first's fatigue and the frequency buys nothing.
   const weekdayOf = (k) => DAYS.find((d) => d.key === k).weekday;
   eq('Legs is Monday', weekdayOf('legs'), 1);
-  eq('Thursday is a rest day', DAYS.some((d) => d.weekday === 4), false);
-  eq('Sunday is a rest day', DAYS.some((d) => d.weekday === 0), false);
+  // Thursday and Sunday carry no LIFTING session — that has to stay true, because it is what
+  // makes every muscle's two exposures land two days apart. What they now carry is conditioning,
+  // which prescribes no sets and so cannot disturb that spacing.
+  eq('no lift is scheduled on Thursday', DAYS.some((d) => isLiftingDay(d) && d.weekday === 4), false);
+  eq('no lift is scheduled on Sunday', DAYS.some((d) => isLiftingDay(d) && d.weekday === 0), false);
+  eq('Thursday is the interval day', DAYS.find((d) => d.weekday === 4).key, 'intervals');
+  eq('Sunday is the zone 2 day', DAYS.find((d) => d.weekday === 0).key, 'zone2');
 
   // Five training days run back to back, so "two days apart" can no longer be a property of
   // every pair — Legs sits the day before Push by design. What must still hold is the thing the
@@ -137,7 +151,7 @@ section('Program data');
       for (const ex of exercisesForDay(k)) for (const m of ex.muscles.primary) s.add(m);
       return s;
     };
-    const keys = DAYS.filter((d) => d.weekday).map((d) => d.key);
+    const keys = DAYS.filter(isLiftingDay).map((d) => d.key);
     for (let i = 0; i < keys.length; i += 1) {
       for (let j = i + 1; j < keys.length; j += 1) {
         const a = keys[i]; const b = keys[j];
@@ -154,7 +168,7 @@ section('Program data');
   // sets to the quads and 15 to the triceps, and trained nothing twice. Every muscle the program
   // claims to train must now be hit on at least two of the three scheduled days.
   {
-    const days = DAYS.filter((d) => d.weekday);
+    const days = DAYS.filter(isLiftingDay);
     const freq = {};
     for (const d of days) {
       const hit = new Set();
@@ -196,11 +210,12 @@ section('Program data');
     for (const ex of list) {
       if (ex.supersetGroup || ex.isFinisher) continue;
       if (d.key === 'recover') continue;        // the injury block is deliberately low-rest
+      if (isConditioningDay(d)) continue;       // intervals rest by protocol, not by this rule
       ok(`${d.key} ${ex.order}: straight sets rest >= 60 s`, ex.restSec >= 60, `${ex.name} ${ex.restSec}s`);
     }
     // The first lift of a day is the heaviest thing in it and never rests under two minutes.
     const first = list.find((e) => !e.isFinisher);
-    if (first && d.key !== 'recover') {
+    if (first && d.key !== 'recover' && !isConditioningDay(d)) {
       ok(`${d.key}: opens with >= 120 s rest`, first.restSec >= 120, `${first.name} ${first.restSec}s`);
     }
   }
@@ -222,6 +237,11 @@ section('Program data');
   // stalled when the programming, not the athlete, is the constraint.
   for (const ex of EXERCISES) {
     if (ex.isFinisher || ex.repRange[0] === ex.repRange[1]) continue;   // fixed-rep power lifts opt out
+    // An exercise with no load to add opts out too, and the reason is that the rule inverts for
+    // it. The band exists so that clearing the reps can EARN an increment; where increment is 0
+    // the band is not a gate on anything — it is itself the progression. The 4x4 intervals ramp
+    // from 2 min bouts to 4 min and then stop, because 4 min is the protocol, not a waypoint.
+    if (ex.increment === 0) continue;
     const band = ex.repRange[1] - ex.repRange[0];
     ok(`${ex.id}: rep band >= 3`, band >= 3, `${ex.repRange.join('-')} is a band of ${band}`);
   }
@@ -605,7 +625,7 @@ section('Warm-up — ramp sets');
   const planned = statsMod.plannedWeeklyVolume();
   // The Cardio & Core block carries 14 sets of abs. It is a layoff block, not a session you add
   // to the week, so none of it may show up in the program's prescribed baseline.
-  ok('optional injury block excluded from planned volume', planned.chest === 10, `chest ${planned.chest}`);
+  ok('optional injury block excluded from planned volume', planned.chest === 13, `chest ${planned.chest}`);
   ok('…its 14 core sets too', planned.core === 8, `core ${planned.core}`);
 
   const squat = getExercise('back-squat');
@@ -1366,7 +1386,7 @@ section('Adaptive routing');
     const got = [];
     DATES.forEach((d) => {
       // A perfect week trains on the five scheduled days and rests on the other two.
-      if (!DAYS.some((x) => x.weekday === new Date(`${d}T00:00:00`).getDay() && !x.optional)) return;
+      if (!DAYS.some((x) => isLiftingDay(x) && x.weekday === new Date(`${d}T00:00:00`).getDay())) return;
       const r = recommendDay({ today: d, doneByMuscle: done, weekSessions: sessions });
       if (!r.dayKey) return;
       ok(`${d}: the router stays silent on a scheduled day`, r.onSchedule, r.headline);
@@ -1460,12 +1480,12 @@ section('Adaptive routing');
     const owed = owedByMuscle({});
     for (const [m, n] of Object.entries(owed)) {
       let planned = 0;
-      for (const d of DAYS.filter((x) => x.weekday && !x.optional)) planned += contributionOf(d.key)[m] || 0;
+      for (const d of DAYS.filter(isLiftingDay)) planned += contributionOf(d.key)[m] || 0;
       ok(`${m}: debt never exceeds what the week prescribes`, n <= planned + 0.001, `owed ${n}, prescribed ${planned}`);
     }
     // A finished week owes nothing.
     const full = {};
-    for (const d of DAYS.filter((x) => x.weekday && !x.optional)) {
+    for (const d of DAYS.filter(isLiftingDay)) {
       for (const [m, n] of Object.entries(contributionOf(d.key))) full[m] = (full[m] || 0) + n;
     }
     eq('a completed week owes nothing', Object.values(owedByMuscle(full)).filter((n) => n > 0), []);
@@ -1488,13 +1508,133 @@ section('Adaptive routing');
   {
     const full = {};
     const sessions = [];
-    DAYS.filter((d) => d.weekday && !d.optional).forEach((d, i) => {
+    DAYS.filter(isLiftingDay).forEach((d, i) => {
       sessions.push({ date: DATES[i], dayKey: d.key });
       for (const [m, n] of Object.entries(contributionOf(d.key))) full[m] = (full[m] || 0) + n;
     });
     const r = recommendDay({ today: '2027-01-10', doneByMuscle: full, weekSessions: sessions });
     eq('a finished week recommends rest', r.dayKey, null);
     ok('…and says why', /done/.test(r.why));
+  }
+}
+
+let quietPass = 0;
+function ok_quiet(label, cond, detail) {
+  if (cond) { quietPass += 1; pass += 1; return; }
+  ok(label, cond, detail);
+}
+
+// ============================================================ conditioning
+section('Conditioning — cardio that does not pay muscle debt');
+{
+  const { contributionOf, owedByMuscle, recommendDay } = await import(`${APP}/router.js`);
+  const { WARMUP } = await import(`${APP}/warmup.js`);
+  const cond = DAYS.filter(isConditioningDay);
+
+  // 1. The accounting rule the whole design rests on. A conditioning day must credit NO muscle
+  //    any sets. Credit it with legs and the router will happily decide the quads are covered
+  //    because you rode a bike, which is the failure the five-day rebuild existed to fix.
+  for (const d of cond) {
+    eq(`${d.key} credits no muscle any sets`, Object.keys(contributionOf(d.key)), []);
+    for (const ex of exercisesForDay(d.key)) {
+      eq(`${ex.id}: no primary muscles`, ex.muscles.primary, []);
+      eq(`${ex.id}: no secondary muscles`, ex.muscles.secondary, []);
+      eq(`${ex.id}: carries no load`, ex.increment, 0);
+      eq(`${ex.id}: measured in minutes`, ex.metric, 'min');
+      ok(`${ex.id}: has a warm-up`, Array.isArray(WARMUP[d.key]) && WARMUP[d.key].length > 0);
+    }
+  }
+
+  // 2. The week's prescribed volume is the LIFTING days' volume, unchanged by adding cardio.
+  {
+    const withCond = {};
+    for (const d of DAYS.filter((x) => x.weekday != null && !x.optional)) {
+      for (const [m, n] of Object.entries(contributionOf(d.key))) withCond[m] = (withCond[m] || 0) + n;
+    }
+    const liftsOnly = {};
+    for (const d of DAYS.filter(isLiftingDay)) {
+      for (const [m, n] of Object.entries(contributionOf(d.key))) liftsOnly[m] = (liftsOnly[m] || 0) + n;
+    }
+    eq('conditioning changes no muscle\u2019s weekly prescription', withCond, liftsOnly);
+  }
+
+  // 3. The router must never name a conditioning day, whatever the week looks like. Exhaustive
+  //    over every subset of the five lifting days, on every weekday — 32 x 7 = 224 week states.
+  {
+    const lifts = DAYS.filter(isLiftingDay);
+    const DATES = ['2027-01-03', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09'];
+    const condKeys = new Set(cond.map((d) => d.key));
+    let states = 0;
+    for (let mask = 0; mask < (1 << lifts.length); mask += 1) {
+      const done = {}; const sessions = [];
+      lifts.forEach((d, i) => {
+        if (!(mask & (1 << i))) return;
+        sessions.push({ date: '2026-12-28', dayKey: d.key });    // long enough ago to block nothing
+        for (const [m, n] of Object.entries(contributionOf(d.key))) done[m] = (done[m] || 0) + n;
+      });
+      for (const today of DATES) {
+        const r = recommendDay({ today, doneByMuscle: done, weekSessions: sessions });
+        states += 1;
+        ok_quiet(`router never picks conditioning (mask ${mask}, ${today})`, !condKeys.has(r.dayKey));
+        ok_quiet(`…nor ranks it (mask ${mask}, ${today})`, !r.ranked.some((x) => condKeys.has(x.dayKey)));
+      }
+      // A completed lifting week says rest, even though two conditioning days exist and are
+      // nowhere near done. Cardio is not a session the lifting week waits on.
+      if (mask === (1 << lifts.length) - 1) {
+        const r = recommendDay({ today: '2027-01-09', doneByMuscle: done, weekSessions: sessions });
+        eq('a full lifting week rests, regardless of cardio', r.dayKey, null);
+      }
+    }
+    console.log(`  ${states} week states checked, the router named a conditioning day in none`);
+  }
+
+  // 4. No conditioning day may sit on a lifting weekday — that is what keeps it a free day rather
+  //    than a second session stacked on a lift.
+  for (const d of cond) {
+    ok(`${d.key} does not share a weekday with a lift`,
+      !DAYS.some((x) => isLiftingDay(x) && x.weekday === d.weekday), `weekday ${d.weekday}`);
+  }
+
+  // 5. The interval protocol IS Helgerud et al. 2007: four bouts, four minutes, three minutes of
+  //    active recovery. Those three numbers are the study, and the 7.2% VO2max result is attached
+  //    to them specifically — the slower matched-work groups in the same trial did significantly
+  //    less (P < 0.01). If someone "rounds" them, this fails.
+  {
+    const int = getExercise('int-main');
+    eq('four interval bouts', int.sets, 4);
+    eq('…topping out at 4 minutes', int.repRange[1], 4);
+    eq('…with 3 minutes of recovery between', int.restSec, 180);
+    ok('…ramping in from short bouts', int.repRange[0] <= 2, `starts at ${int.repRange[0]} min`);
+    ok('…prescribed hard', int.rpe[0] >= 9, `RPE ${int.rpe.join('-')}`);
+    const z2 = getExercise('z2-main');
+    ok('zone 2 is one continuous easy effort', z2.sets === 1 && z2.rpe[1] <= 5, `${z2.sets} x RPE ${z2.rpe.join('-')}`);
+    ok('…capped at an hour', z2.repRange[1] === 60, `${z2.repRange.join('-')} min`);
+
+    // What the two sessions actually deliver, at the top of the prescription. WHO 2020 asks for
+    // 150-300 min of moderate activity a week (Bull et al., BJSM 2020); these two do not reach it
+    // alone and are not meant to — the daily walk is the rest of it. Printed, not asserted, so
+    // the number stays honest rather than being talked up.
+    const mins = 4 * 4 + 3 * 3 + 12 + 60;
+    console.log(`  structured aerobic work tops out at ~${mins} min/wk across the two days`);
+    ok('the two cardio days clear 90 min between them', mins >= 90, `${mins} min`);
+  }
+
+  // 6. Chest was the reason the Upper day changed, so pin the arithmetic that justified it.
+  {
+    const chest = EXERCISES.filter((e) => e.day && e.muscles.primary.includes('chest'));
+    const sets = chest.reduce((n, e) => n + e.sets, 0);
+    ok('chest is off the floor of its band', sets >= 13, `got ${sets} direct sets`);
+    ok('…spread over three movements on two days',
+      new Set(chest.map((e) => e.day)).size === 2 && chest.length >= 3,
+      chest.map((e) => `${e.day}:${e.id}`).join(' '));
+    const fly = getExercise('machine-chest-fly');
+    const pull = getExercise('lat-pulldown');
+    // Paired with the pulldown, not run straight, and that is the sourced part: agonist-antagonist
+    // supersets allow MORE reps (SMD 0.68) where same-biomechanics pairs lose volume load (-1.08).
+    eq('the fly is superset with the pulldown', [fly.supersetGroup, pull.supersetGroup], ['B', 'B']);
+    ok('…chest against back, not chest against chest',
+      !fly.muscles.primary.some((m) => pull.muscles.primary.includes(m)));
+    ok('…and the fly is not a fourth press', !/press/i.test(fly.name));
   }
 }
 

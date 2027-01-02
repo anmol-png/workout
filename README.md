@@ -20,10 +20,14 @@ everything you do.
 | **Mon** | [Legs](program/01-Legs.md) | Squat · Quads · Hams · Calves |
 | **Tue** | [Push](program/02-Push.md) | Chest · Delts · Triceps |
 | **Wed** | [Pull](program/03-Pull.md) | Back · Rear Delts · Biceps |
-| Thu | Rest | Walk |
+| **Thu** | [Intervals](program/06-Intervals.md) | VO₂max · 4 × 4 min · non-impact |
 | **Fri** | [Lower](program/04-Lower.md) | Hinge · Hams · Quads · Calves |
 | **Sat** | [Upper](program/05-Upper.md) | Chest · Back · Delts · Arms |
-| Sun | Rest | Walk |
+| **Sun** | [Zone 2](program/07-Zone-2.md) | Easy aerobic base · 30–60 min |
+
+Five lifting days and two conditioning days. The conditioning days prescribe **no sets of
+anything** — they are kept structurally separate, so the app never offers one in place of a lift,
+never counts one toward the week's volume, and never delays a session on their account.
 
 **The first three days are the complete Push/Pull/Legs.** Train Monday to Wednesday and every
 muscle has had one exposure and the week still makes sense; Friday and Saturday lift it to two
@@ -36,8 +40,9 @@ triceps and 4.2 to the quads, the Lower day was trained 0 times out of 32, and 1
 exercises had never been performed once. See
 [the overview](program/00-Program-Overview.md) for the full reasoning.
 
-Plus **Arms & Core** as an optional fourth session, and a **Cardio & Core** block for training
-around an injury. Neither is scheduled.
+Plus an **Injury Block** for training around an injury. It is not scheduled. (The old Arms day is
+gone: its volume was folded into Pull and Upper, which is what stopped triceps running at 15 sets
+a week while the quads got 4.)
 
 ---
 
@@ -46,9 +51,10 @@ around an injury. Neither is scheduled.
 | File | What's in it |
 |---|---|
 | **[00-Program-Overview.md](program/00-Program-Overview.md)** | Split rationale, weekly volume table, double progression, RPE, the 6-week mesocycle, autoregulation. **Read this first.** |
-| [01-Legs.md](program/01-Legs.md) · [02-Push.md](program/02-Push.md) · [03-Pull.md](program/03-Pull.md) · [04-Lower.md](program/04-Lower.md) · [05-Upper.md](program/05-Upper.md) | The five sessions, with the reasoning behind every set, rep, RPE and load, plus cues and substitutes. |
-| **[06-Nutrition.md](program/06-Nutrition.md)** | Calorie and protein targets, the self-correcting bodyweight feedback loop, an India-friendly protein guide, supplements, sleep. |
-| **[07-Pre-Workout.md](program/07-Pre-Workout.md)** | Energy for a 5:30pm session without wrecking sleep — the 4pm fuelling meal, caffeine timing maths, creatine and citrulline, and what to skip. |
+| [01-Legs.md](program/01-Legs.md) · [02-Push.md](program/02-Push.md) · [03-Pull.md](program/03-Pull.md) · [04-Lower.md](program/04-Lower.md) · [05-Upper.md](program/05-Upper.md) | The five lifting sessions, with the reasoning behind every set, rep, RPE and load, plus cues and substitutes. |
+| **[06-Intervals.md](program/06-Intervals.md)** · [07-Zone-2.md](program/07-Zone-2.md) | The two conditioning days — the 4 × 4 protocol and the heart-rate numbers, why cardio does not cost you muscle, and what cardio does and does not do for body fat. |
+| **[08-Nutrition.md](program/08-Nutrition.md)** | Calorie and protein targets, the self-correcting bodyweight feedback loop, an India-friendly protein guide, supplements, sleep. |
+| **[09-Pre-Workout.md](program/09-Pre-Workout.md)** | Energy for a 5:30pm session without wrecking sleep — the 4pm fuelling meal, caffeine timing maths, creatine and citrulline, and what to skip. |
 | [`app/`](app/) | The progress tracker. |
 
 ---

@@ -80,10 +80,48 @@ export const DAYS = [
   { key: 'pull',  name: 'Pull',  code: 'PUL', subtitle: 'Back · Rear Delts · Biceps',     weekday: 3, doc: '03-Pull.md' },
   { key: 'lower', name: 'Lower', code: 'LWR', subtitle: 'Hinge · Hams · Quads · Calves',  weekday: 5, doc: '04-Lower.md' },
   { key: 'upper', name: 'Upper', code: 'UPR', subtitle: 'Chest · Back · Delts · Arms',    weekday: 6, doc: '05-Upper.md' },
+  //
+  // CONDITIONING. Two days that carry no resistance volume at all, and that distinction is
+  // structural rather than cosmetic: `isLiftingDay` excludes them, so the router never offers
+  // one in place of a lift, never counts one toward the week's sets, and never blocks a session
+  // on their account. They sit on the two weekdays the lifting week leaves empty.
+  //
+  // They exist because cardiorespiratory fitness is not a nice-to-have. Mandsager et al. (JAMA
+  // Netw Open 2018) followed 122,007 treadmill-tested adults over 1.1 million person-years:
+  // below-average versus above-average fitness carried an adjusted hazard ratio of 1.41 for
+  // all-cause mortality — the same number they measured for smoking (1.41) and larger than
+  // coronary artery disease (1.29). Low versus elite was 5.04, with no upper limit of benefit
+  // found. Nothing in the resistance program touches that, and five lifting days do not either.
+  //
+  // The reason they can simply be ADDED, rather than traded against lifting volume, is Schumann
+  // et al. (Sports Med 2022) — 43 studies, the current best evidence on concurrent training.
+  // Against strength training alone, adding aerobic work gave SMD -0.01 for hypertrophy
+  // (p = 0.919) and -0.06 for maximal strength (p = 0.446). Neither is a loss. The one real cost
+  // was EXPLOSIVE strength (-0.28, p = 0.007), and even that was confined to same-session pairing
+  // (p = 0.043) and vanished when the two were separated by at least 3 h (p > 0.05). Modality
+  // (cycling vs running), weekly frequency, training status and age all failed to moderate
+  // anything. This program trains neither explosive strength nor anything measured by a
+  // countermovement jump, so the single documented cost does not apply to it.
+  { key: 'intervals', name: 'Intervals', code: 'INT', subtitle: 'VO₂max · 4 × 4 min · non-impact', weekday: 4, conditioning: true, doc: '06-Intervals.md' },
+  { key: 'zone2',     name: 'Zone 2',    code: 'Z2',  subtitle: 'Easy aerobic base · 30–60 min',  weekday: 0, conditioning: true, doc: '07-Zone-2.md' },
   // A layoff block, not a session you add to the week. Pin it to any three days while an injury
-  // keeps you off the main program.
-  { key: 'recover', name: 'Cardio & Core', code: 'CARD', subtitle: 'Zone 2 · Shoulder-free core', weekday: null, optional: true },
+  // keeps you off the main program. Renamed from "Cardio & Core": there are real cardio days in
+  // the week now, and two things called cardio is one too many.
+  { key: 'recover', name: 'Injury Block', code: 'INJ', subtitle: 'Shoulder-free core · easy walk', weekday: null, optional: true },
 ];
+
+/**
+ * The resistance-training sessions the week schedules — the days the router routes between.
+ *
+ * One definition, used by the router, the views and the tests, because the old idiom for this was
+ * `d.weekday && !d.optional` scattered across all three. That has a bug in it: weekday 0 is
+ * Sunday and is also falsy, so the moment a session landed on a Sunday it would silently drop out
+ * of every one of those filters. Zone 2 is on a Sunday.
+ */
+export const isLiftingDay = (d) => d.weekday != null && !d.optional && !d.conditioning;
+
+/** True for a day that trains the heart and lungs and carries no prescribed sets of anything. */
+export const isConditioningDay = (d) => !!d.conditioning;
 
 /**
  * Exercises, in session order.
@@ -396,8 +434,39 @@ export const EXERCISES = [
     ],
     substitutes: ['Pec Deck Fly', 'Cable Fly'],
   },
+  // The chest addition, and the reason is arithmetic before it is anything else. Chest was the
+  // lowest-volume muscle in the program at 10 weekly sets — the exact floor of its band — while
+  // back sat at 17 and biceps at 15.5. Schoenfeld, Ogborn & Krieger (J Sports Sci 2017, 34
+  // treatment groups across 15 studies) meta-regressed weekly sets against muscle size and found
+  // a graded dose-response: each additional weekly set was worth +0.37% (p = 0.002), and the gap
+  // between a study's higher- and lower-volume arms came to 3.9%. Parking a muscle on the floor
+  // of its band is leaving that on the table, and it is also what the athlete reported feeling —
+  // one chest movement on this day, and it did not land.
+  //
+  // A FLY, not a second press, for two reasons. The week already carries three pressing patterns
+  // (bench, incline DB, machine chest press) and the shoulder injured in September does not need
+  // a fourth; a fly loads the chest through adduction and asks almost nothing of the front delt.
+  // And it is SUPERSET with the pulldown rather than run straight: the 2025 Sports Medicine meta
+  // of 19 superset studies found agonist-antagonist pairs allow MORE reps (SMD 0.68, p = 0.01)
+  // while pairs sharing biomechanics lose volume load (SMD -1.08, p < 0.01). Chest against back
+  // is the textbook case of the first, so these three sets cost ~3 min, not ~10.
   {
-    id: 'lat-pulldown', day: 'upper', order: 'B', name: 'Lat Pulldown (medium pronated)',
+    id: 'machine-chest-fly', day: 'upper', order: 'B1', supersetGroup: 'B', name: 'Pec Deck Fly',
+    muscles: { primary: ['chest'], secondary: ['frontDelts'] },
+    sets: 3, repRange: [10, 15], rpe: [8, 9], restSec: 20,
+    increment: INCREMENT.MACHINE, unit: 'machine', startLoad: null,
+    cues: [
+      'Seat height so the handles sit at CHEST height, not up by the shoulders.',
+      'Elbows slightly bent, and that bend NEVER changes. If it opens and closes you are pressing.',
+      'Squeeze the handles together and hold a beat at the middle. The squeeze is the rep.',
+      'SHOULDER RULE: open the arms only to where the chest stretches, NOT to where the front of',
+      'the joint pulls. A short painless range beats a big one that costs you a week.',
+      'Then straight into the pulldown — 20 s here, the real rest comes after that.',
+    ],
+    substitutes: ['Cable Fly', 'Machine Chest Fly', 'Incline Cable Fly', 'DB Fly'],
+  },
+  {
+    id: 'lat-pulldown', day: 'upper', order: 'B2', supersetGroup: 'B', name: 'Lat Pulldown (medium pronated)',
     muscles: { primary: ['back'], secondary: ['biceps'] },
     sets: 3, repRange: [8, 12], rpe: [8, 8], restSec: 120,
     increment: INCREMENT.MACHINE, unit: 'machine', startLoad: 30,
@@ -409,6 +478,7 @@ export const EXERCISES = [
       'PRONATED, not underhand — a pronated grip shows higher lat activity than supinated.',
       'Slight backward lean ~15°, held CONSTANT — don’t row it.',
       'Drive the elbows down. Full stretch at the top.',
+      'This one carries the round rest: fly, 20 s, pulldown, then the full 2 min before going again.',
     ],
     substitutes: ['Neutral-grip Pulldown', 'Wide-grip Pulldown', 'Pull-up'],
   },
@@ -539,6 +609,69 @@ export const EXERCISES = [
     ],
     substitutes: ['Dead Bug', 'Hollow Body Hold', 'Bird Dog'],
   },
+  {
+    id: 'int-main', day: 'intervals', order: 'A', name: 'Intervals: 4 × 4 min',
+    metric: 'min',
+    // No muscles, deliberately. This trains the heart, and crediting it as leg sets would let it
+    // pay off squat debt in the router — which is exactly the kind of accounting that ends with
+    // the app telling you your quads are covered because you rode a bike.
+    muscles: { primary: [], secondary: [] },
+    sets: 4, repRange: [2, 4], rpe: [9, 9], restSec: 180,
+    increment: 0, unit: 'none', startLoad: null,
+    cues: [
+      'THE PROTOCOL: 4 min hard, 3 min easy, four times. Helgerud et al. (Med Sci Sports Exerc',
+      '2007) ran exactly this against long slow distance and lactate-threshold work, MATCHED for',
+      'total work, 3x a week for 8 weeks in 40 moderately trained men. The 4x4 group put on 7.2%',
+      'VO2max (55.5 to 60.4) and 10% stroke volume; the slower groups did significantly less',
+      '(P < 0.01) for the same total effort. Harder intervals, not longer sessions, is the lever.',
+      'HOW HARD: 171-181 bpm in the work bout, which is 90-95% of an estimated max of 190 (Tanaka',
+      'et al., J Am Coll Cardiol 2001: 208 - 0.7 x age, from 351 studies). No monitor? You can say',
+      'three or four words, not a sentence. The last minute should be genuinely unpleasant.',
+      'THE EASY 3 MIN IS NOT A STOP. Keep turning the legs over at about 133 bpm (70%).',
+      'BUILD INTO IT: the app starts you at 2 min bouts and adds time as you clear them. Do not',
+      'jump to 4 min in week one — you will hit the wall in bout two and learn nothing.',
+      'NON-IMPACT BY DEFAULT: bike, or the treadmill at an incline. Flat running is the one',
+      'modality the older meta (Wilson 2012) tied to strength and size decrements, and Friday is',
+      'a hinge day. Once the running itself is a goal, move this session to Wednesday evening.',
+      'FINISH with the 10 min easy spin below. Stopping dead after bout four feels awful.',
+    ],
+    substitutes: ['Bike Intervals', 'Incline Treadmill', 'Rowing Intervals', '15/15 Intervals', 'Stair Climber Intervals', 'Outdoor Hill Repeats'],
+  },
+  {
+    id: 'int-cooldown', day: 'intervals', order: 'B', name: 'Cool-down Spin',
+    metric: 'min',
+    muscles: { primary: [], secondary: [] },
+    sets: 1, repRange: [8, 12], rpe: [3, 4], restSec: 0,
+    increment: 0, unit: 'none', startLoad: null,
+    cues: [
+      'Easy. Conversational. Under 120 bpm. This is not training, it is the landing.',
+      'It also counts toward the week: WHO 2020 asks for 150-300 min of moderate activity a week',
+      '(Bull et al., Br J Sports Med 2020), and every easy minute here is one of them.',
+    ],
+    substitutes: ['Stationary Bike (zone 2)', 'Outdoor Brisk Walk', 'Elliptical'],
+  },
+  // ------------------------------------------ ZONE 2  (Sunday)
+  {
+    id: 'z2-main', day: 'zone2', order: 'A', name: 'Zone 2: Easy Aerobic',
+    metric: 'min',
+    muscles: { primary: [], secondary: [] },
+    sets: 1, repRange: [30, 60], rpe: [4, 5], restSec: 0,
+    increment: 0, unit: 'none', startLoad: null,
+    cues: [
+      'ONE continuous effort. 114-133 bpm — 60-70% of an estimated max of 190. If a heart rate',
+      'monitor is not in the picture: full sentences, nose breathing, slightly bored.',
+      'GOING HARDER MAKES THIS WORSE, not better. Monday is the squat. The whole value of this',
+      'day is that it adds aerobic minutes at an intensity low enough to cost Monday nothing.',
+      'MODALITY: brisk walk, incline walk, bike, or an easy jog once the legs tolerate it. Not a',
+      'hard run the day before squats.',
+      'PROGRESSION: the app starts at 30 min and adds time as you clear it. 60 min is the ceiling;',
+      'past that, add a day rather than more minutes.',
+      'WHAT IT IS FOR: this is the volume that makes up the weekly minutes, and aerobic base is',
+      'what lets you play a sport for an hour rather than four hard minutes.',
+    ],
+    substitutes: ['Outdoor Brisk Walk', 'Stationary Bike (zone 2)', 'Elliptical', 'Easy Jog', 'Incline Treadmill'],
+  },
+  // ------------------------------------------ INJURY BLOCK  (optional, unscheduled)
   {
     id: 'rec-incline-walk', day: 'recover', order: 'F', name: 'Incline Treadmill Walk',
     metric: 'min',
@@ -846,6 +979,9 @@ const SUBSTITUTE_META = {
   'Machine Row': { unit: 'machine', startLoad: 35 },
   'Pec Deck Fly': { unit: 'machine', startLoad: 57.5 },
   'Cable Fly': { unit: 'machine', startLoad: 12 },
+  'Machine Chest Fly': { unit: 'machine', startLoad: null },
+  'Incline Cable Fly': { unit: 'machine', startLoad: 10 },
+  'DB Fly': { unit: 'dumbbell', startLoad: 8 },
   'Face Pull': { unit: 'machine', startLoad: 15 },
   'Hack Squat': { unit: 'machine', startLoad: 60 },
   'Pendulum Squat': { unit: 'machine', startLoad: 40 },
@@ -891,7 +1027,12 @@ const SUBSTITUTE_META = {
   'Outdoor Brisk Walk': { unit: 'none', startLoad: null, metric: 'min' },
   'Stationary Bike (zone 2)': { unit: 'none', startLoad: null, metric: 'min' },
   'Elliptical': { unit: 'none', startLoad: null, metric: 'min' },
-  'Bike Intervals': { unit: 'none', startLoad: null },
+  'Bike Intervals': { unit: 'none', startLoad: null, metric: 'min' },
+  'Rowing Intervals': { unit: 'none', startLoad: null, metric: 'min' },
+  '15/15 Intervals': { unit: 'none', startLoad: null, metric: 'min', repRange: [6, 12] },
+  'Stair Climber Intervals': { unit: 'none', startLoad: null, metric: 'min' },
+  'Outdoor Hill Repeats': { unit: 'none', startLoad: null, metric: 'min' },
+  'Easy Jog': { unit: 'none', startLoad: null, metric: 'min' },
   'Incline Treadmill': { unit: 'none', startLoad: null },
 };
 
@@ -1017,7 +1158,7 @@ export function formatReps(n, ex) {
   return suffix ? `${n}${suffix}` : `${n} rep${n === 1 ? '' : 's'}`;
 }
 
-/** Nutrition targets from program/06-Nutrition.md — shown on the Nutrition view. */
+/** Nutrition targets from program/08-Nutrition.md — shown on the Nutrition view. */
 export const NUTRITION = {
   calories: 2900,
   protein: 165,

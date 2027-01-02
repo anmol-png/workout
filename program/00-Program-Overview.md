@@ -15,12 +15,30 @@
 | **Mon** | [Legs](01-Legs.md) | Squat · Quads · Hams · Calves |
 | **Tue** | [Push](02-Push.md) | Chest · Delts · Triceps |
 | **Wed** | [Pull](03-Pull.md) | Back · Rear Delts · Biceps |
-| Thu | Rest | Walk, 8–10k steps |
+| **Thu** | [Intervals](06-Intervals.md) | VO₂max · 4 × 4 min · non-impact |
 | **Fri** | [Lower](04-Lower.md) | Hinge · Hams · Quads · Calves |
 | **Sat** | [Upper](05-Upper.md) | Chest · Back · Delts · Arms |
-| Sun | Rest | Walk, 8–10k steps |
+| **Sun** | [Zone 2](07-Zone-2.md) | Easy aerobic base · 30–60 min |
 
-Plus the **Cardio & Core** block for training around an injury. It is not scheduled.
+Plus the **Injury Block** for training around an injury. It is not scheduled.
+
+### Why there are two conditioning days, and why they cost you nothing
+
+Five lifting days leave Thursday and Sunday empty, and both now carry cardio. The reason they can
+simply be *added*, rather than traded against lifting volume, is Schumann et al. (*Sports Medicine*
+2022) — 43 studies, the current best evidence on concurrent training. Measured against an
+identical strength-training prescription with no aerobic work, adding cardio gave **SMD −0.01 for
+hypertrophy (p = 0.919)** and **−0.06 for maximal strength (p = 0.446)**. Neither is a loss. The
+one real cost was **explosive** strength (−0.28, p = 0.007), and even that was confined to
+same-session pairing (p = 0.043) and vanished when the two were separated by at least three hours
+(p > 0.05). Modality, weekly frequency, training status and age moderated nothing.
+
+This program trains neither explosive strength nor anything measured by a jump, and the cardio
+sits on days with no lifting at all — so the single documented cost does not apply to it.
+
+The days are kept structurally separate in the code: they prescribe **no sets of any muscle**, so
+the router cannot offer one in place of a lift, cannot count one toward the week's volume, and
+cannot delay a session on their account. A test sweeps 224 week states to confirm it.
 
 ### The one design decision everything else follows from
 
@@ -92,7 +110,7 @@ These are the exact numbers the tracker computes:
 | **Hamstrings** | **12** | 2 | Legs: seated curl 3 · Lower: RDL 4 + lying curl 3 · squat spillover |
 | Glutes | 9 | 2 | Lower: RDL 4 direct · squat, leg press and hack spillover |
 | Calves | 6 | 2 | Legs: standing 3 (gastroc) · Lower: seated 3 (soleus) |
-| Chest | 10 | 2 | Push: bench 4 + incline 3 · Upper: machine press 3 |
+| Chest | 13 | 2 | Push: bench 4 + incline 3 · Upper: machine press 3 + pec deck fly 3 |
 | Back | 17 | 2 | Pull: pull-up 3 + barbell row 3 + cable row 3 · Upper: pulldown 3 + CSR 3 |
 | Side delts | 8 | 2 | Push: shoulder press 3 + laterals 3 · Upper: machine laterals 2 |
 | Rear delts | 7.5 | 2 | Pull: reverse pec deck 3 · row spillover on both days |
@@ -101,8 +119,9 @@ These are the exact numbers the tracker computes:
 | Triceps | 13.5 | 2 | Push: pushdown 3 + overhead 2 · Upper: pushdown 2 · every press |
 | Core | 8 | 2 | Legs: cable crunch 3 · Lower: leg raise 3 · squat bracing |
 
-**86 working sets a week across five sessions**, 35 of them on legs — 41% of the program, against
-the 20% the old split actually delivered. Every muscle is trained **twice**, and every muscle is
+**89 working sets a week across five lifting sessions**, 35 of them on the two leg days — 39% of
+the program, against the 20% the old split actually delivered. Plus two conditioning days that
+prescribe no sets at all. Every muscle is trained **twice**, and every muscle is
 also covered by the Monday–Wednesday PPL on its own.
 
 > **Two bands were lowered deliberately, and the code says so.** **Glutes** to 6–16, because no
@@ -252,5 +271,5 @@ is more sleep, more food, or a deload — never more sets.
 
 ## Next
 
-- **Nutrition:** [06-Nutrition.md](06-Nutrition.md) — the actual bottleneck if you're not tracking.
+- **Nutrition:** [08-Nutrition.md](08-Nutrition.md) — the actual bottleneck if you're not tracking.
 - **Tracker:** [`../app/`](../app/) — logs every set, computes the progression, charts the volume.

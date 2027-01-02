@@ -1,5 +1,5 @@
 /**
- * views/nutrition.js — the targets from program/06-Nutrition.md, plus the feedback loop that
+ * views/nutrition.js — the targets from program/08-Nutrition.md, plus the feedback loop that
  * makes the calorie number self-correcting.
  *
  * Deliberately NOT a food diary. Logging every meal is the fastest way to stop using an app, and

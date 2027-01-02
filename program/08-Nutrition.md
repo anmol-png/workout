@@ -96,7 +96,7 @@ it needs more deliberate planning but it's entirely doable.
 
 ## 3. Around training
 
-> **See [07-Pre-Workout.md](07-Pre-Workout.md) for the full protocol** — the 4pm fuelling meal,
+> **See [09-Pre-Workout.md](09-Pre-Workout.md) for the full protocol** — the 4pm fuelling meal,
 > caffeine timing maths, and the supplements worth taking. Summary below.
 
 - **~90 min before:** 40–60 g carbs + 20–25 g protein, **low fat and low fibre** (both slow gastric

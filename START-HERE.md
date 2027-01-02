@@ -50,18 +50,22 @@ You train **5 days**. Same days every week.
 | **Monday** | Legs (squat, leg press) |
 | **Tuesday** | Push (bench, incline, delts, triceps) |
 | **Wednesday** | Pull (pull-ups, rows, biceps) |
-| Thursday | **Rest** |
+| **Thursday** | Intervals (4 × 4 min hard, bike or incline treadmill) |
 | **Friday** | Lower (RDL, hack squat) |
 | **Saturday** | Upper (machines, cables, arms) |
-| Sunday | **Rest** |
+| **Sunday** | Zone 2 (30–60 min easy — walk, bike, easy jog) |
 
 **If you only get three days in, do Monday, Tuesday and Wednesday.** Those three are the whole
 Push/Pull/Legs on their own — every muscle gets one exposure and nothing needs rewriting. Friday
 and Saturday are what take it to two exposures each, which is where the size comes from.
 
-Legs go first because they're the part you're chasing, and Monday is the only day that always
-follows two rest days. Train the priority when you're freshest. Legs appear again on Wednesday —
-that second session is the whole point of the rebuild.
+Legs go first because they're the part you're chasing, and Monday follows the easiest day of the
+week. Train the priority when you're freshest. Legs appear again on **Friday** — that second
+session is the whole point of the rebuild.
+
+**Thursday and Sunday are cardio, and they are not optional extras.** They prescribe no sets, so
+they cost the lifting week nothing; what they buy is the stamina to play a sport for an hour
+instead of four minutes. Sunday is deliberately easy — Monday is the squat.
 
 You don't need to remember any of this. Open the app and it already knows what day it is and
 shows you that session.

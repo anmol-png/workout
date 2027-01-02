@@ -48,6 +48,17 @@ export const WARMUP = {
     ['Band pull-aparts × 20 + shoulder circles', 'Day five of five — the shoulder has pressed and pulled all week, warm it like it matters'],
     ['Scap push-ups × 10, scap pull-ups × 8', 'Sets the shoulder blades for both pressing and pulling'],
   ],
+  intervals: [
+    ['5 min easy, building', 'The first hard bout is the one people ruin by starting cold — it feels impossible and then the rest feel easy. Ramp in.'],
+    ['3 × 30 s at interval pace, 30 s easy between', 'Rehearses the effort so bout one is not a shock. This is not part of the four.'],
+    ['Leg swings × 10/leg', 'Thursday follows three lifting days; the hips are stiff'],
+    ['2 min easy before bout one', 'Recover fully from the primers. You want to START the first bout fresh.'],
+  ],
+  zone2: [
+    ['3 min very easy, then settle in', 'There is nothing to warm up FOR here — the session itself is the warm-up pace'],
+    ['Ankle circles and leg swings × 10 each', 'Only matters if you are walking or jogging it'],
+    ['Check the heart rate before pushing on', 'If 114–133 bpm already feels like work, you are tired — this is a day to go short, not hard'],
+  ],
   recover: [
     ['3 min flat walk, easy', 'Raises core temperature before the incline goes up'],
     ['Cat-cow × 10', 'Gets the spine moving through flexion and extension before you load it'],
