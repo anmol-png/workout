@@ -55,7 +55,7 @@ export function stopTimer() {
   endsAt = 0;
   el.bar.hidden = true;
   el.bar.classList.remove('done');
-  releaseWakeLock();
+  if (wakeHolders <= 0) releaseWakeLock();
 }
 
 export function isRunning() {
@@ -101,9 +101,13 @@ function format(totalSec) {
  * face-down on a bench, so a visual cue alone is useless. The tone is a fallback for iOS, where
  * the Vibration API is unavailable in Safari.
  */
-function alert_() {
-  if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+export function pulse(pattern = [180, 90, 180]) {
+  if (navigator.vibrate) navigator.vibrate(pattern);
   beep();
+}
+
+function alert_() {
+  pulse();
 }
 
 function beep() {
@@ -130,8 +134,30 @@ function beep() {
 }
 
 /** Keeps the screen awake during rest so you're not unlocking the phone between every set. */
+let wakeHolders = 0;
+
+/**
+ * Hold the screen awake until the returned function is called.
+ *
+ * Reference-counted because two things now want it: the rest timer between sets, and a guided
+ * conditioning session for its whole 35–45 minutes. Without counting, whichever finished first
+ * would drop the lock out from under the other — and a phone that sleeps at minute 20 of an
+ * interval session takes the session with it.
+ */
+export function holdScreenAwake() {
+  wakeHolders += 1;
+  requestWakeLock();
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    wakeHolders -= 1;
+    if (wakeHolders <= 0 && !isRunning()) releaseWakeLock();
+  };
+}
+
 async function requestWakeLock() {
-  if (!('wakeLock' in navigator) || wakeLock || !isRunning()) return;
+  if (!('wakeLock' in navigator) || wakeLock || (!isRunning() && wakeHolders <= 0)) return;
   try {
     wakeLock = await navigator.wakeLock.request('screen');
     wakeLock.addEventListener('release', () => { wakeLock = null; });

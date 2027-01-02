@@ -1662,6 +1662,176 @@ section('Conditioning — cardio that does not pay muscle debt');
 }
 
 // ============================================================ service worker precache
+section('Guided conditioning — the coach that runs the clock');
+{
+  const {
+    buildGuide, schedule, phaseAt, shiftSchedule, skipSchedule, debrief,
+    MACHINE_SETUP, DEFAULT_MACHINE, setupFor,
+  } = await import(`${APP}/guide.js`);
+
+  const intervals = getExercise('int-main');
+  const steady = getExercise('z2-main');
+
+  // 1. The plan has to MATCH the prescription it was built from. This is the contract between the
+  //    progression engine and the coach: if they disagree, the card promises four rounds of four
+  //    minutes and the screen delivers something else, and the logged minutes stop meaning
+  //    anything. Checked at both ends of the rep band, because the on-ramp walks across it.
+  for (const bout of [intervals.repRange[0], intervals.repRange[1]]) {
+    const p = buildGuide({
+      shape: 'intervals', boutMin: bout, rounds: intervals.sets, restSec: intervals.restSec,
+    });
+    const hard = p.steps.filter((x) => x.phase === 'hard');
+    const easy = p.steps.filter((x) => x.phase === 'easy');
+
+    eq(`${bout} min bouts: ${intervals.sets} hard rounds`, hard.length, intervals.sets);
+    ok(`${bout} min bouts: every round is ${bout} min`, hard.every((x) => x.seconds === bout * 60));
+    eq(`${bout} min bouts: ${intervals.sets - 1} easy phases between them`, easy.length, intervals.sets - 1);
+    ok(`${bout} min bouts: easy phases are the prescribed rest`,
+      easy.every((x) => x.seconds === intervals.restSec));
+    eq(`${bout} min bouts: opens with a warm-up`, p.steps[0].phase, 'warmup');
+    eq(`${bout} min bouts: closes with a cool-down`, p.steps[p.steps.length - 1].phase, 'cooldown');
+    ok(`${bout} min bouts: no zero-length phase`, p.steps.every((x) => x.seconds > 0));
+    eq(`${bout} min bouts: total is the sum of the phases`,
+      p.totalSec, p.steps.reduce((n, x) => n + x.seconds, 0));
+    // Hard and easy must strictly alternate, or the display would show two of the same in a row
+    // and the round counter would lie about which round you are in.
+    const order = p.steps.filter((x) => x.phase === 'hard' || x.phase === 'easy').map((x) => x.phase);
+    ok(`${bout} min bouts: hard and easy strictly alternate`,
+      order.every((ph, i) => ph === (i % 2 === 0 ? 'hard' : 'easy')));
+    ok(`${bout} min bouts: every phase says what to do and why`,
+      p.steps.every((x) => x.say && x.note && x.title));
+    ok(`${bout} min bouts: rounds are numbered for the display`,
+      hard.every((x, i) => x.round === i + 1 && x.rounds === intervals.sets));
+  }
+
+  // 2. The easy day is a different SHAPE. The single most important property is negative: the
+  //    word HARD must never reach the screen on a session whose whole value is that it is easy
+  //    enough to cost Monday's squat nothing. A full-screen display showing one word gets that
+  //    word obeyed.
+  {
+    const z = buildGuide({ shape: 'steady', boutMin: steady.repRange[0], rounds: steady.sets });
+    eq('easy day: one continuous effort, no rounds', z.steps.filter((x) => x.phase === 'steady').length, 1);
+    eq('easy day: no hard phase at all', z.steps.filter((x) => x.phase === 'hard').length, 0);
+    const words = z.steps.flatMap((x) => [x.title, x.say, x.note]).join(' ');
+    ok('easy day: the word HARD never appears anywhere on screen', !/\bHARD\b/.test(words));
+    ok('easy day: nor does the interval dial-in coaching',
+      !z.tips.some((t) => /incline 10|strokes\/min|resistance 10/i.test(t)));
+    eq('easy day: the steady block is the prescribed duration',
+      z.steps.find((x) => x.phase === 'steady').seconds, steady.repRange[0] * 60);
+    ok('easy day: its summary does not claim hard rounds', !/hard round/i.test(z.summary));
+  }
+
+  // 3. Every machine must be fully described, because a half-filled entry renders "undefined" on
+  //    a full-screen display mid-effort. And the three the athlete actually uses must be there.
+  for (const [key, m] of Object.entries(MACHINE_SETUP)) {
+    for (const f of ['label', 'warmup', 'hard', 'easy', 'cooldown', 'dialIn']) {
+      ok(`${key}: has ${f}`, typeof m[f] === 'string' && m[f].length > 0);
+    }
+    ok(`${key}: 'lead' is a string even when empty`, typeof m.lead === 'string');
+    // Read at arm's length, breathing hard. Anything longer is not read at all.
+    ok(`${key}: settings are short enough to read mid-effort`,
+      [m.warmup, m.hard, m.easy, m.cooldown].every((t) => t.length <= 80));
+    ok(`${key}: no citations in the machine settings`,
+      ![m.warmup, m.hard, m.easy, m.cooldown, m.dialIn].some((t) => /et al|VO.?max|P < /i.test(t)));
+  }
+  for (const needed of ['Incline Treadmill', 'Rowing Intervals', 'Elliptical']) {
+    ok(`${needed} is one of the machines offered`, !!MACHINE_SETUP[needed]);
+  }
+  ok('flat running is not offered as a machine',
+    !Object.keys(MACHINE_SETUP).some((k) => /^(Running|Outdoor Run|Flat Run)/i.test(k)));
+  eq('an unknown machine falls back rather than rendering nothing',
+    setupFor('Something The Gym Does Not Have'), MACHINE_SETUP[DEFAULT_MACHINE]);
+
+  // 4. The schedule must tile the session with no gap and no overlap. A gap is a second where
+  //    the coach shows nothing; an overlap is a second where it shows two things. Probed every
+  //    second of a full 43-minute session rather than at the boundaries, because an off-by-one in
+  //    a `<` vs `<=` only ever shows up exactly on a boundary.
+  {
+    const p = buildGuide({ shape: 'intervals', boutMin: 4, rounds: 4, restSec: 180 });
+    const sched = schedule(p.steps, 0);
+    eq('the schedule starts at the start', sched[0].from, 0);
+    eq('the schedule ends where the total says', sched[sched.length - 1].to, p.totalSec * 1000);
+    ok('phases are contiguous — no gaps, no overlaps',
+      sched.every((x, i) => i === 0 || x.from === sched[i - 1].to));
+
+    let covered = 0;
+    let wrong = 0;
+    for (let t = 0; t < p.totalSec * 1000; t += 1000) {
+      const at = phaseAt(sched, t);
+      if (!at) { wrong += 1; continue; }
+      covered += 1;
+      if (t < at.step.from || t >= at.step.to) wrong += 1;
+      if (at.remainingMs !== at.step.to - t) wrong += 1;
+    }
+    eq(`every one of ${covered} seconds of the session resolves to exactly one phase`, wrong, 0);
+    eq('and the session is over the instant it is over', phaseAt(sched, p.totalSec * 1000), null);
+    eq('...and stays over', phaseAt(sched, p.totalSec * 1000 + 60000), null);
+  }
+
+  // 5. Pause and skip. Both are shifts, and both have a failure mode that is invisible in use:
+  //    pause silently restarting the phase you paused in, and skip silently stretching the
+  //    phases after it.
+  {
+    const p = buildGuide({ shape: 'intervals', boutMin: 4, rounds: 4, restSec: 180 });
+    const sched = schedule(p.steps, 0);
+    const lens = (x) => x.map((st) => st.to - st.from);
+
+    // Paused 40 s into the first hard round (which starts at 10:00), resumed 90 s later.
+    const at = phaseAt(sched, 640000);
+    eq('pause: we are in the first hard round', at.step.phase, 'hard');
+    eq('pause: with 3:20 of it left', at.remainingMs, 200000);
+    const resumed = shiftSchedule(sched, 90000);
+    const after = phaseAt(resumed, 640000 + 90000);
+    eq('pause: resumes in the SAME round, not a fresh one', after.index, at.index);
+    eq('pause: owing exactly the time that was left, not the whole round',
+      after.remainingMs, at.remainingMs);
+    eq('pause: no phase changed length', lens(resumed), lens(sched));
+
+    // Skipped out of that same round with 3:20 left.
+    const skipped = skipSchedule(sched, at.index, at.remainingMs);
+    const next = phaseAt(skipped, 640000);
+    eq('skip: lands on the next phase immediately', next.index, at.index + 1);
+    eq('skip: which is the easy phase', next.step.phase, 'easy');
+    eq('skip: and that phase gets its FULL length', next.remainingMs, 180000);
+    eq('skip: only the skipped phase got shorter',
+      lens(skipped).filter((n, i) => n !== lens(sched)[i]), [at.remainingMs === 200000 ? 40000 : 0]);
+    ok('skip: the schedule is still contiguous',
+      skipped.every((x, i) => i === 0 || x.from === skipped[i - 1].to));
+    eq('skip: the session got shorter by exactly the time skipped',
+      sched[sched.length - 1].to - skipped[skipped.length - 1].to, at.remainingMs);
+  }
+
+  // 6. The debrief. Heart rate is a REVIEW tool for this athlete — readable only after the fact —
+  //    so these numbers have to be right, and they have to be the only place bpm appears.
+  {
+    const d = debrief({ age: 26 });
+    eq('HRmax from Tanaka 2001 (208 - 0.7 x 26)', d.hrMax, 190);
+    eq('hard rounds: 90-95% of max', d.hard, [171, 181]);
+    eq('easy phases: 60-70% of max', d.easy, [114, 133]);
+    ok('the debrief explains what rising peaks mean',
+      d.checks.some((c) => /climb|rising|higher/i.test(c)));
+    // The in-session cues must NOT carry bpm, because they cannot be acted on mid-session.
+    const p = buildGuide({ shape: 'intervals', boutMin: 2, rounds: 4, restSec: 180 });
+    const live = p.steps.flatMap((x) => [x.title, x.say, x.note]).join(' ');
+    ok('no bpm target appears in the live cues — it cannot be read mid-session',
+      !/\bbpm\b/i.test(live));
+  }
+
+  // 7. The wiring that makes the session progress. The coach must take its bout length from the
+  //    engine, or the on-ramp from 2 to 4 minutes never happens.
+  {
+    ok('the interval session is tagged for the interval shape', intervals.guideShape === 'intervals');
+    ok('the easy session is tagged for the steady shape', steady.guideShape === 'steady');
+    const shapes = DAYS.filter(isConditioningDay)
+      .flatMap((d) => exercisesForDay(d.key)).filter((e) => e.guideShape);
+    eq('exactly one guided exercise per conditioning day',
+      shapes.length, DAYS.filter(isConditioningDay).length);
+    const condKeys = new Set(DAYS.filter(isConditioningDay).map((d) => d.key));
+    ok('no lifting exercise is tagged for the coach',
+      !EXERCISES.some((e) => e.guideShape && !condKeys.has(e.day)));
+  }
+}
+
 section('Service worker — precache list matches the file tree');
 {
   const fs = await import('node:fs');

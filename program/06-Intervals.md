@@ -1,6 +1,6 @@
 # Intervals — Thursday
 
-> Hard rounds on a bike · ~45 min · **no resistance volume** · ~47 min including warm-up.
+> 4 hard rounds · guided · ~45 min · **no resistance volume** · ~47 min including warm-up.
 
 ## Why it is ordered this way
 
@@ -27,15 +27,16 @@
 
 ## What to do
 
+> **The app runs this for you.** Open the session and tap *Start guided session* — it shows one instruction at a time, counts the phase down in large type, and buzzes at every switch. The steps below are the same thing in writing.
+
 **A. Hard Rounds**
 
-1. Pick a bike, or a treadmill set to an incline. Not flat running.
-2. Warm up 10 min easy first.
-3. Then 4 rounds of: 2 min HARD, then 3 min EASY.
+1. Pick your machine above: treadmill, rower or elliptical.
+2. Tap Start guided session — it runs the whole clock for you.
+3. Warm up 10 min easy, then 4 hard rounds with 3 min easy between.
 4. HARD = you can get out three or four words, not a sentence.
 5. EASY = keep moving, slowly. Do not stop and stand there.
-6. After the 4th round, spin 10 min easy (the card below).
-7. Log the minutes you held in each hard round.
+6. Log the minutes you held in each hard round when it ends.
 
 **B. Cool-down Spin**
 

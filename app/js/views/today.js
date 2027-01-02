@@ -18,6 +18,8 @@ import { shouldAutoregulate, applyAutoregulation, autoregulationPlan } from '../
 import { isPersonalRecord, e1RM, weeklyVolume, weekStart } from '../stats.js';
 import { recommendDay, weekProgress } from '../router.js';
 import { startTimer } from '../timer.js';
+import { buildGuide, MACHINE_SETUP, DEFAULT_MACHINE, setupFor } from '../guide.js';  // setupFor: machine label in the picker toast
+import { openGuide } from './guide.js';
 import { openSheet, toast, escapeHtml } from '../ui.js';
 import { computePlates, plateClass } from '../plates.js';
 import * as U from '../units.js';
@@ -26,6 +28,7 @@ import { WARMUP, rampSets, needsRamp } from '../warmup.js';
 let selectedDay = null;
 let autoOn = false;
 let warmupOpen = false;
+let timelineOpen = false;
 
 export function title() {
   const d = getDay(selectedDay || defaultDay());
@@ -193,6 +196,7 @@ export function render(root) {
   }
 
   html.push(layoffBanner(exercises, session, iso));
+  if (isConditioningDay(getDay(dayKey) || {})) html.push(guideCard(dayKey, exercises, session));
   html.push(warmupCard(dayKey, exercises));
 
   // Exercises, with supersets rendered as one bracketed block. Previously the only cue was a
@@ -283,6 +287,74 @@ function supersetBlock(group, session, dayKey) {
  * Ramp weights are computed live from today's target, so they track your progression instead of
  * being a static list that goes stale the moment you add 2.5 kg.
  */
+/**
+ * The start button for a guided conditioning session, and the machine it will be run on.
+ *
+ * This card exists because a conditioning session is the one thing in this app that cannot be
+ * read off a card and then performed. Everything else here is a list of sets you already know how
+ * to do; this is forty minutes of pacing you have to be told, while breathing too hard to read.
+ * So the card's whole job is to get you into the coach in one tap.
+ *
+ * The machine picker is here rather than behind the swap sheet on purpose. It changes every
+ * instruction the coach will give — an incline percentage is meaningless on a rower — so it is
+ * the one decision that has to be made BEFORE starting, which makes burying it a mistake. It is
+ * also the honest admission that this app does not know which machines a gym has.
+ */
+function guideCard(dayKey, exercises, session) {
+  const main = exercises.find((e) => e.guideShape) || null;
+  if (!main) return '';
+
+  const machine = store.getExerciseConfig(main.id)?.machine || DEFAULT_MACHINE;
+  const target = computeNextTarget(historyOf(resolved(main), session), resolved(main));
+  // The bout length comes from the progression engine, so the guided session gets longer as the
+  // rounds get completed. Week one is 2 min; it walks to 4. See guide.js.
+  const boutMin = Math.max(main.repRange[0], Math.min(main.repRange[1], target.reps || main.repRange[0]));
+  const plan = buildGuide({
+    shape: main.guideShape, boutMin, rounds: main.sets, restSec: main.restSec, machine,
+  });
+
+  const picker = Object.entries(MACHINE_SETUP)
+    .map(([key, m]) => `<button data-machine="${escapeHtml(key)}" data-mex="${escapeHtml(main.id)}"
+      aria-pressed="${key === machine}">${escapeHtml(m.label)}</button>`).join('');
+
+  const rows = plan.steps.map((st, i) => {
+    let at = 0;
+    for (let k = 0; k < i; k++) at += plan.steps[k].seconds;
+    const mm = Math.floor(at / 60);
+    return `<div class="tl-row tl-${st.phase}">
+      <span class="tl-at">${mm}:${String(at % 60).padStart(2, '0')}</span>
+      <span class="tl-what">${escapeHtml(st.title)}${st.round ? ` <span class="dim">${st.round}/${st.rounds}</span>` : ''}</span>
+      <span class="tl-for">${Math.round(st.seconds / 60)} min</span>
+    </div>`;
+  }).join('');
+
+  return `<div class="card guide-card">
+    <div class="row between mb">
+      <div class="grow">
+        <b>Guided session</b>
+        <div class="xs muted">${escapeHtml(plan.summary)}. The app runs the clock and buzzes at
+          every switch.</div>
+      </div>
+    </div>
+
+    <div class="xs muted mb"><b>Machine</b> — this changes the instructions</div>
+    <div class="machine-pick">${picker}</div>
+
+    ${plan.tips.map((t) => `<div class="ex-note mt">${escapeHtml(t)}</div>`).join('')}
+
+    <button class="btn full primary mt" data-act="guide-start" data-gex="${escapeHtml(main.id)}">
+      Start guided session
+    </button>
+
+    <button class="row between wu-toggle mt" data-act="timeline" aria-expanded="${timelineOpen}">
+      <span><b class="small">The full timeline</b>
+        <span class="xs muted block">Every phase, minute by minute</span></span>
+      <span class="pill">${timelineOpen ? 'Hide' : 'Show'}</span>
+    </button>
+    ${timelineOpen ? `<div class="timeline">${rows}</div>` : ''}
+  </div>`;
+}
+
 function warmupCard(dayKey, exercises) {
   const items = WARMUP[dayKey] || [];
   const bar = store.getProfile().barWeightKg;
@@ -523,6 +595,14 @@ function weekCard(week, rec) {
 // ---------------------------------------------------------------- events
 
 function wire(root, session, exercises) {
+  root.querySelectorAll('[data-machine]').forEach((b) => {
+    b.addEventListener('click', () => {
+      store.setExerciseConfig(b.dataset.mex, { machine: b.dataset.machine });
+      rerender();
+      toast(`Instructions set for the ${setupFor(b.dataset.machine).label.toLowerCase()}`);
+    });
+  });
+
   root.querySelectorAll('[data-day]').forEach((b) => {
     b.addEventListener('click', () => {
       selectedDay = b.dataset.day;
@@ -566,6 +646,20 @@ function wire(root, session, exercises) {
       store.setScheduledDay(store.todayISO(), null);
       selectedDay = null;
       return rerender();
+    }
+    if (act === 'timeline') {
+      timelineOpen = !timelineOpen;
+      return rerender();
+    }
+    if (act === 'guide-start') {
+      const main = getExercise(btn.dataset.gex);
+      const machine = store.getExerciseConfig(main.id)?.machine || DEFAULT_MACHINE;
+      const t = computeNextTarget(historyOf(resolved(main), session), resolved(main));
+      const boutMin = Math.max(main.repRange[0], Math.min(main.repRange[1], t.reps || main.repRange[0]));
+      openGuide(buildGuide({
+        shape: main.guideShape, boutMin, rounds: main.sets, restSec: main.restSec, machine,
+      }), () => rerender());
+      return undefined;
     }
     if (act === 'warmup') {
       warmupOpen = !warmupOpen;

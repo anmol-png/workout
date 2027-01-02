@@ -634,3 +634,75 @@ button.set-n:active { opacity: .6 }
 .sets-head.no-load, .set.no-load {
   grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) 42px;
 }
+
+/* ---------------------------------------------------------------- guided session
+ * The full-screen coach. Sizing here is the whole point of the feature: the phase word and the
+ * clock have to be legible from arm's length, at a glance, while breathing hard — so they take
+ * the room and everything else is deliberately small. Colour carries the instruction too, since
+ * a glance registers red-vs-blue before it reads either word.
+ */
+#guide {
+  position: fixed; inset: 0; z-index: 90;
+  background: var(--bg); overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+body.guide-open { overflow: hidden; }
+
+.g-wrap {
+  min-height: 100%; display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);
+  gap: 14px; text-align: center;
+}
+.g-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 11.5px; }
+.g-step { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.g-of { color: var(--dim); }
+
+.g-main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.g-phase {
+  font-size: clamp(44px, 16vw, 86px); font-weight: 900; line-height: .95;
+  letter-spacing: -.02em; text-transform: uppercase;
+}
+.g-clock {
+  font-size: clamp(56px, 22vw, 124px); font-weight: 800; line-height: 1;
+  font-variant-numeric: tabular-nums; letter-spacing: -.03em;
+}
+.g-prog { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.g-prog span { display: block; height: 100%; background: currentColor; transition: width .25s linear; }
+.g-say { font-size: 16.5px; font-weight: 650; line-height: 1.4; }
+.g-note { font-size: 13px; color: var(--muted); line-height: 1.5; max-width: 34em; margin: 0 auto; }
+.g-next { font-size: 13px; color: var(--dim); }
+.g-acts { display: flex; gap: 8px; }
+.g-acts .btn { flex: 1; }
+
+/* One colour per phase, applied to the whole block so the progress bar inherits it. */
+.g-hard     { color: var(--bad, #ff6b5a); }
+.g-easy     { color: var(--accent); }
+.g-steady   { color: var(--accent); }
+.g-warmup   { color: var(--muted); }
+.g-cooldown { color: var(--good); }
+.g-done     { color: var(--good); }
+.g-hard .g-say, .g-easy .g-say, .g-steady .g-say,
+.g-warmup .g-say, .g-cooldown .g-say, .g-done .g-say { color: var(--text); }
+
+/* ---- the start card and its written timeline */
+.machine-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.machine-pick button {
+  padding: 9px 4px; font-size: 12px; font-weight: 700; border-radius: 8px;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--line); min-height: 38px;
+}
+.machine-pick button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.timeline { margin-top: 10px; border-top: 1px solid var(--line); }
+.tl-row {
+  display: grid; grid-template-columns: 52px 1fr auto; gap: 8px; align-items: baseline;
+  padding: 7px 2px; border-bottom: 1px solid var(--line); font-size: 13px;
+}
+.tl-at { color: var(--dim); font-variant-numeric: tabular-nums; font-size: 12px; }
+.tl-what { font-weight: 700; }
+.tl-for { color: var(--dim); font-size: 12px; }
+.tl-hard .tl-what { color: var(--bad, #ff6b5a); }
+.tl-easy .tl-what, .tl-steady .tl-what { color: var(--accent); }
+.tl-warmup .tl-what, .tl-cooldown .tl-what { color: var(--muted); font-weight: 600; }

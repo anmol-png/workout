@@ -102,8 +102,8 @@ export const DAYS = [
   // (cycling vs running), weekly frequency, training status and age all failed to moderate
   // anything. This program trains neither explosive strength nor anything measured by a
   // countermovement jump, so the single documented cost does not apply to it.
-  { key: 'intervals', name: 'Intervals', code: 'INT', subtitle: 'Hard rounds on a bike · ~45 min', weekday: 4, conditioning: true, doc: '06-Intervals.md' },
-  { key: 'zone2',     name: 'Zone 2',    code: 'Z2',  subtitle: 'Easy walk or ride · 30–60 min',  weekday: 0, conditioning: true, doc: '07-Zone-2.md' },
+  { key: 'intervals', name: 'Intervals', code: 'INT', subtitle: '4 hard rounds · guided · ~45 min', weekday: 4, conditioning: true, doc: '06-Intervals.md' },
+  { key: 'zone2',     name: 'Zone 2',    code: 'Z2',  subtitle: 'Easy walk or ride · guided · 30–60 min',  weekday: 0, conditioning: true, doc: '07-Zone-2.md' },
   // A layoff block, not a session you add to the week. Pin it to any three days while an injury
   // keeps you off the main program. Renamed from "Cardio & Core": there are real cardio days in
   // the week now, and two things called cardio is one too many.
@@ -612,6 +612,9 @@ export const EXERCISES = [
   {
     id: 'int-main', day: 'intervals', order: 'A', name: 'Hard Rounds',
     metric: 'min',
+    // Drives the guided coach in views/guide.js: which SHAPE of session it runs, and therefore
+    // what it puts on the screen. 'intervals' = warm-up, then alternating hard and easy rounds.
+    guideShape: 'intervals',
     // No muscles, deliberately. This trains the heart, and crediting it as leg sets would let it
     // pay off squat debt in the router — which is exactly the kind of accounting that ends with
     // the app telling you your quads are covered because you rode a bike.
@@ -627,13 +630,12 @@ export const EXERCISES = [
      * below carry the evidence and the reasoning; this carries the next thirty seconds.
      */
     howTo: [
-      'Pick a bike, or a treadmill set to an incline. Not flat running.',
-      'Warm up 10 min easy first.',
-      'Then 4 rounds of: 2 min HARD, then 3 min EASY.',
+      'Pick your machine above: treadmill, rower or elliptical.',
+      'Tap Start guided session \u2014 it runs the whole clock for you.',
+      'Warm up 10 min easy, then 4 hard rounds with 3 min easy between.',
       'HARD = you can get out three or four words, not a sentence.',
       'EASY = keep moving, slowly. Do not stop and stand there.',
-      'After the 4th round, spin 10 min easy (the card below).',
-      'Log the minutes you held in each hard round.',
+      'Log the minutes you held in each hard round when it ends.',
     ],
     cues: [
       'THE PROTOCOL: 4 min hard, 3 min easy, four times. Helgerud et al. (Med Sci Sports Exerc',
@@ -675,11 +677,14 @@ export const EXERCISES = [
   {
     id: 'z2-main', day: 'zone2', order: 'A', name: 'Easy Walk or Ride',
     metric: 'min',
+    // One continuous easy effort, so the coach never shows the word HARD. See buildGuide.
+    guideShape: 'steady',
     muscles: { primary: [], secondary: [] },
     sets: 1, repRange: [30, 60], rpe: [4, 5], restSec: 0,
     increment: 0, unit: 'none', startLoad: null,
     howTo: [
-      'Walk briskly, walk uphill, or ride a bike. Whatever you like.',
+      'Walk briskly, walk uphill, ride, or row. Whatever you like.',
+      'Tap Start guided session and it will time the whole thing.',
       'One continuous go. Start at 30 min and build toward 60.',
       'Stay EASY. Full sentences, slightly bored. Harder is not better here.',
       'Log the minutes. One entry, that is the whole exercise.',
