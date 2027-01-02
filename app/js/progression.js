@@ -205,11 +205,16 @@ export function computeNextTarget(history, exerciseOrId, todayIso = null) {
       weight: ex.startLoad,
       reps: lo,
       lastWeight: null,
-      note: ex.unit === 'bodyweight'
-        ? 'Bodyweight to start — leave the weight blank. Add a belt once you hit the top of the range on all sets.'
-        : ex.startLoad == null
-          ? 'Calibration set — find a load that lands at the target RPE.'
-          : 'Starting estimate. Week 1 is calibration — chase the RPE, not the number.',
+      // An exercise with no load to carry gets told so, rather than being asked to find one. The
+      // conditioning days are minutes against a heart rate; "find a load that lands at the target
+      // RPE" is nonsense on a bike, and nonsense on day one is how a new session loses trust.
+      note: ex.unit === 'none'
+        ? 'Start at the bottom of the range and hold the prescribed effort. Add time as you clear it — there is no weight here.'
+        : ex.unit === 'bodyweight'
+          ? 'Bodyweight to start — leave the weight blank. Add a belt once you hit the top of the range on all sets.'
+          : ex.startLoad == null
+            ? 'Calibration set — find a load that lands at the target RPE.'
+            : 'Starting estimate. Week 1 is calibration — chase the RPE, not the number.',
     };
   }
 
