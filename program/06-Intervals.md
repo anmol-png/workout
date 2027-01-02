@@ -1,6 +1,6 @@
 # Intervals — Thursday
 
-> 4 hard rounds · guided · ~45 min · **no resistance volume** · ~47 min including warm-up.
+> 4 hard rounds · ~45 min · **no resistance volume** · ~47 min including warm-up.
 
 ## Why it is ordered this way
 
@@ -27,7 +27,7 @@
 
 ## What to do
 
-> **The app runs this for you.** Open the session and tap *Start guided session* — it shows one instruction at a time, counts the phase down in large type, and buzzes at every switch. The steps below are the same thing in writing.
+> **The app shows this as a checklist.** Open the session, pick your machine, and tap each row as you finish it — the times in the list are what the machine's own display will read, and the hard rounds log themselves. A phone-based timer is there behind one link if you would rather be counted down.
 
 **A. Hard Rounds**
 
@@ -41,7 +41,7 @@
 **B. Cool-down Spin**
 
 1. Keep going 8–10 more minutes, easy enough to hold a conversation.
-2. Log the minutes. One entry, that is the whole exercise.
+2. Tap the cool-down row when you stop. That logs it.
 
 ## Execution notes
 

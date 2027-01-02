@@ -20,10 +20,10 @@ everything you do.
 | **Mon** | [Legs](program/01-Legs.md) | Squat · Quads · Hams · Calves |
 | **Tue** | [Push](program/02-Push.md) | Chest · Delts · Triceps |
 | **Wed** | [Pull](program/03-Pull.md) | Back · Rear Delts · Biceps |
-| **Thu** | [Intervals](program/06-Intervals.md) | 4 hard rounds · guided · ~45 min |
+| **Thu** | [Intervals](program/06-Intervals.md) | 4 hard rounds · ~45 min |
 | **Fri** | [Lower](program/04-Lower.md) | Hinge · Hams · Quads · Calves |
 | **Sat** | [Upper](program/05-Upper.md) | Chest · Back · Delts · Arms |
-| **Sun** | [Zone 2](program/07-Zone-2.md) | Easy walk or ride · guided · 30–60 min |
+| **Sun** | [Zone 2](program/07-Zone-2.md) | Easy walk or ride · 30–60 min |
 
 Five lifting days and two conditioning days. The conditioning days prescribe **no sets of
 anything** — they are kept structurally separate, so the app never offers one in place of a lift,

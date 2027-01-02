@@ -49,6 +49,7 @@ export const ACTION = {
   REPEAT: 'repeat',         // didn't clear the bottom of the range — repeat
   STALL: 'stall',           // no progress in 3 sessions — back off or rotate
   RETURN: 'return',         // back after a layoff — ease in before you pick up where you left off
+  HOLD: 'hold',             // at the top of the range with nothing to load — this IS the target
 };
 
 /**
@@ -250,6 +251,39 @@ export function computeNextTarget(history, exerciseOrId, todayIso = null) {
     };
   }
 
+  /*
+   * ── Nothing to load, and already at the top of the range? Then this is the destination.
+   *
+   * Double progression assumes that clearing the top of the rep range earns you a heavier load
+   * and a reset to the bottom. That assumption fails completely on an exercise with no load to
+   * add. A treadmill interval that reaches four minutes has reached the protocol — four minutes
+   * is Helgerud's prescription, not a waypoint on the way to five — and there is no weight to put
+   * on a treadmill to bank the progress against.
+   *
+   * Without this branch the engine does real damage on a schedule: at the session where the top
+   * of the range is first cleared it returns ADD_LOAD with `reps: lo`, which drops a four-minute
+   * bout back to two and prints "add load or a notch" about a machine that has no load. Two
+   * sessions later, having watched the target cycle 2 → 4 → 2 with no weight ever changing, it
+   * concludes the lift is stalled and takes 10% off a number that does not exist.
+   *
+   * So: hold at the top. Progression from here is intensity at the same four minutes — a steeper
+   * incline, a faster split — which is the machine setting, and the machine setting is the one
+   * thing the app should not pretend to know. It says so instead.
+   */
+  if (!incrementFor(ex) && working.length && working.every((set) => set.reps >= hi)) {
+    return {
+      action: ACTION.HOLD,
+      weight: lastWeight,
+      reps: hi,
+      lastWeight,
+      // `holdNote` lets an exercise override this, because "make it harder" is exactly the wrong
+      // advice on a session whose entire purpose is staying easy. See z2-main.
+      note: ex.holdNote
+        || `You are at the full ${hi}${metricSuffix(ex)}. That is the target — hold it. To make `
+          + 'it harder, raise the machine setting, not the time.',
+    };
+  }
+
   // ── Earned the increment?
   if (earnedIncrement(working, ex)) {
     const inc = incrementFor(ex);
@@ -274,8 +308,10 @@ export function computeNextTarget(history, exerciseOrId, todayIso = null) {
     };
   }
 
-  // ── Stalled? Three sessions with no added reps and no added load.
-  if (isStalled(history)) {
+  // ── Stalled? Three sessions with no added reps and no added load. Never fires on an exercise
+  //    with no load: holding the top of the range there is the goal, and there is no weight to
+  //    take ten percent off. The HOLD branch above has already answered that case.
+  if (isStalled(history) && incrementFor(ex)) {
     return {
       action: ACTION.STALL,
       weight: round(ex.inverted ? lastWeight / STALL_BACKOFF : lastWeight * STALL_BACKOFF),
@@ -313,16 +349,31 @@ export function computeNextTarget(history, exerciseOrId, todayIso = null) {
   // ── Cleared the bottom of the range: same load, one more rep.
   const clearedBottom = working.length > 0 && working.every((s) => setClearsBottom(s, ex));
   if (clearedBottom) {
-    const target = Math.min(lastWorstReps + 1, hi);
+    /*
+     * The step is one rep, unless the exercise says otherwise.
+     *
+     * `metricStep` exists for the one case where a single unit is absurd: an easy aerobic session
+     * prescribed as 30–60 minutes. Stepping that by one would spend thirty weeks crossing the
+     * range and, worse, would print "get 31 min on every set" — an instruction precise enough to
+     * be obviously silly, which is how a session loses the reader. Five-minute steps cross it in
+     * six sessions and read like something a person would actually say.
+     */
+    const step = ex.metricStep || 1;
+    const target = Math.min(lastWorstReps + step, hi);
     const short = working.length < ex.sets;
+    // "Same weight" is a lie about a treadmill. There is no weight; the thing held constant is
+    // whatever the machine is set to, and the app does not know what that is — so it says so in
+    // the terms the person is actually working in.
+    const same = incrementFor(ex) || ex.unit !== 'none' ? 'Same weight' : 'Same machine setting';
+    const unit = ex.sets === 1 ? 'this time' : `on every ${isTimed(ex) && ex.metric === 'min' ? 'round' : 'set'}`;
     return {
       action: ACTION.ADD_REPS,
       weight: lastWeight,
       reps: target,
       lastWeight,
       note: short
-        ? `Same weight — get ${unitOfWork(target, ex)} on every set. Only ${working.length} of ${ex.sets} sets were at ${fmtW(lastWeight, ex)} last time; the lighter ones count as warm-ups.`
-        : `Same weight — get ${unitOfWork(target, ex)} on every set.`,
+        ? `${same} — get ${unitOfWork(target, ex)} ${unit}. Only ${working.length} of ${ex.sets} sets were at ${fmtW(lastWeight, ex)} last time; the lighter ones count as warm-ups.`
+        : `${same} — get ${unitOfWork(target, ex)} ${unit}.`,
     };
   }
 

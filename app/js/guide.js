@@ -40,17 +40,27 @@
  * reaches the same heart rate without the impact.
  */
 export const MACHINE_SETUP = {
+  /*
+   * Treadmill numbers are set against a 1–15 incline and, more importantly, against the fact that
+   * incline 10 is where this athlete already walks most of the time.
+   *
+   * That single fact moves everything. A hard round has to be harder than your normal, and 10 is
+   * their normal — prescribing 10 for the work bout would have prescribed a brisk walk and called
+   * it 90% of max. So the hard round opens at 12, the warm-up sits at 5 (below the habitual
+   * setting, because a warm-up that is already your working effort is not a warm-up), and the
+   * easy phase drops to 3 so it is unmistakably recovery rather than "slightly less than usual".
+   */
   'Incline Treadmill': {
     label: 'Treadmill',
-    warmup: 'Flat, 1% incline. Walk at 5 km/h, then build to 5.5–6 by the end.',
-    hard: 'Incline 10–12%. Speed 5.5 km/h. WALK — hands off the rails.',
-    easy: 'Incline 2%. Speed 4.5 km/h. Keep walking.',
-    cooldown: 'Incline 1%. Speed 4.5 km/h, then slower.',
-    dialIn: 'If you can still talk in sentences at minute 1, add 2% incline. If you need the '
-      + 'rails, drop 2%.',
+    warmup: 'Incline 5. Speed 5 km/h, building to 6 near the end.',
+    hard: 'Incline 12. Speed 5.5 km/h. WALK — hands off the rails.',
+    easy: 'Incline 3. Speed 4.5 km/h. Keep walking.',
+    cooldown: 'Incline 2. Speed 4.5 km/h, then slower.',
+    dialIn: 'Round 1 decides it: still talking in full sentences at the 1 min mark, go to 14. '
+      + 'Grabbing the rails, drop to 10. Rounds 2–4 stay where round 1 landed.',
     // The one piece of machine-specific friction worth warning about: incline motors are slow.
-    lead: 'Start raising the incline 20 s BEFORE the round — the motor takes that long to get '
-      + 'there, and a round spent waiting for the deck to tilt is not a round.',
+    lead: 'Start raising the incline about 20 s BEFORE the round — the deck takes that long to '
+      + 'get there, and a round spent waiting for it to tilt is not a round.',
   },
   'Rowing Intervals': {
     label: 'Rower',
@@ -244,6 +254,38 @@ export function phaseAt(sched, nowMs) {
     }
   }
   return null;
+}
+
+/** A phase's stable identity, for remembering that it was ticked. */
+export function phaseKey(st) {
+  return `${st.phase}:${st.round || 0}`;
+}
+
+/**
+ * The set a phase corresponds to, where one exists.
+ *
+ * Hard rounds are the exercise's working sets, in order — round 3 is set 3. The cool-down is the
+ * single set of the day's cool-down exercise, when the day has one. Warm-ups and easy phases
+ * deliberately map to nothing: they are real work but they are not prescribed sets, and inventing
+ * sets for them would put minutes into the progression engine that it would then try to progress.
+ */
+export function phaseLink(st, main, exercises) {
+  if (st.phase === 'hard') return { exerciseId: main.id, i: (st.round || 1) - 1 };
+  if (st.phase === 'steady') return { exerciseId: main.id, i: 0 };
+  if (st.phase === 'cooldown') {
+    const cool = exercises.find((e) => e.id !== main.id && e.metric === 'min');
+    return cool ? { exerciseId: cool.id, i: 0 } : null;
+  }
+  return null;
+}
+
+/** Ticked, either as a logged set or as a remembered flag. */
+export function isPhaseDone(st, link, session) {
+  if (link) {
+    const entry = session.entries.find((e) => e.exerciseId === link.exerciseId);
+    return !!entry?.sets?.[link.i]?.done;
+  }
+  return !!session.phases?.[phaseKey(st)];
 }
 
 /**

@@ -1666,7 +1666,7 @@ section('Guided conditioning — the coach that runs the clock');
 {
   const {
     buildGuide, schedule, phaseAt, shiftSchedule, skipSchedule, debrief,
-    MACHINE_SETUP, DEFAULT_MACHINE, setupFor,
+    MACHINE_SETUP, DEFAULT_MACHINE, setupFor, phaseKey, phaseLink, isPhaseDone,
   } = await import(`${APP}/guide.js`);
 
   const intervals = getExercise('int-main');
@@ -1799,6 +1799,125 @@ section('Guided conditioning — the coach that runs the clock');
       skipped.every((x, i) => i === 0 || x.from === skipped[i - 1].to));
     eq('skip: the session got shorter by exactly the time skipped',
       sched[sched.length - 1].to - skipped[skipped.length - 1].to, at.remainingMs);
+  }
+
+  // 5b. The checklist. Every row maps to either a logged set or a remembered flag, and getting
+  //     that mapping wrong is invisible until the week the progression stops moving.
+  {
+    const p = buildGuide({ shape: 'intervals', boutMin: 2, rounds: 4, restSec: 180 });
+    const exs = exercisesForDay('intervals');
+    const main = exs.find((e) => e.guideShape);
+    const links = p.steps.map((st) => [phaseKey(st), phaseLink(st, main, exs)]);
+
+    eq('every phase has a stable key',
+      links.map(([k]) => k),
+      ['warmup:0', 'hard:1', 'easy:1', 'hard:2', 'easy:2', 'hard:3', 'easy:3', 'hard:4', 'cooldown:0']);
+    // Round N is set N. Off by one here silently logs round 4 over round 3 all season.
+    eq('hard rounds map to the working sets in order',
+      links.filter(([k]) => k.startsWith('hard')).map(([, l]) => `${l.exerciseId}[${l.i}]`),
+      ['int-main[0]', 'int-main[1]', 'int-main[2]', 'int-main[3]']);
+    eq('the cool-down maps to the cool-down exercise',
+      links.find(([k]) => k === 'cooldown:0')[1], { exerciseId: 'int-cooldown', i: 0 });
+    ok('warm-up and easy phases map to no set at all',
+      links.filter(([k]) => k.startsWith('warmup') || k.startsWith('easy')).every(([, l]) => l === null));
+    // Warm-up minutes must never reach the progression engine: it would try to progress them.
+    ok('no phase maps a warm-up into a prescribed set',
+      !links.some(([k, l]) => k.startsWith('warmup') && l));
+
+    // Done-ness reads from the right place for each kind.
+    const session = { entries: [{ exerciseId: 'int-main', sets: [{ done: true }, { done: false }] }], phases: { 'warmup:0': true } };
+    const at = (k) => { const [key, link] = links.find(([x]) => x === k); return isPhaseDone(p.steps[links.findIndex(([x]) => x === key)], link, session); };
+    ok('a logged set reads as ticked', at('hard:1') === true);
+    ok('an unlogged set reads as unticked', at('hard:2') === false);
+    ok('a flagged phase reads as ticked', at('warmup:0') === true);
+    ok('an unflagged phase reads as unticked', at('easy:1') === false);
+    ok('a missing entry does not throw', at('cooldown:0') === false);
+
+    // The easy day's single block must map to the one set it has.
+    const zp = buildGuide({ shape: 'steady', boutMin: 30, rounds: 1 });
+    const zexs = exercisesForDay('zone2');
+    const zmain = zexs.find((e) => e.guideShape);
+    eq('the easy day maps its steady block to set 1',
+      phaseLink(zp.steps.find((x) => x.phase === 'steady'), zmain, zexs), { exerciseId: 'z2-main', i: 0 });
+    eq('and its wind-down to nothing, since the day has no second exercise',
+      phaseLink(zp.steps.find((x) => x.phase === 'cooldown'), zmain, zexs), null);
+  }
+
+  // 5c. The treadmill numbers, against a 1-15 incline and a habitual setting of 10.
+  {
+    const t = MACHINE_SETUP['Incline Treadmill'];
+    const num = (txt) => Number((txt.match(/Incline (\d+)/) || [])[1]);
+    const [warm, hard, easy, cool] = [t.warmup, t.hard, t.easy, t.cooldown].map(num);
+    for (const [name, v] of [['warm-up', warm], ['hard', hard], ['easy', easy], ['cool-down', cool]]) {
+      ok(`treadmill ${name} incline is a real setting on a 1-15 machine`, v >= 1 && v <= 15);
+    }
+    /*
+     * The one that matters. Incline 10 is where this athlete already walks most of the time, so
+     * 10 is their comfortable setting, not a hard one — a work bout prescribed at or below it
+     * would prescribe a normal walk and call it 90% of max. The hard round has to sit ABOVE the
+     * habitual setting, and the warm-up and easy phases below it.
+     */
+    const HABITUAL = 10;
+    ok('the hard round is harder than the incline already walked day to day', hard > HABITUAL);
+    ok('the warm-up is easier than it', warm < HABITUAL);
+    ok('the easy phase is easier still', easy < warm);
+    ok('the cool-down is the easiest of all', cool <= easy);
+    ok('the dial-in stays inside the machine range',
+      [...t.dialIn.matchAll(/\b(\d+)\b/g)].map((m) => Number(m[1])).every((v) => v <= 15));
+    ok('the hard round says to walk, not run', /walk/i.test(t.hard));
+    ok('and says to let go of the rails', /rail/i.test(t.hard));
+  }
+
+  // 5d. The on-ramp has to actually arrive, and then STOP. This is the sequence that was broken:
+  //     the engine reached 4 min, returned ADD_LOAD with a reset to 2 min and the note "add load
+  //     or a notch" about a treadmill, then declared a stall two sessions later.
+  {
+    const { computeNextTarget: next, ACTION: A } = await import(`${APP}/progression.js`);
+    const ex = getExercise('int-main');
+    const log = (reps) => ({ date: '2027-01-01', sets: Array.from({ length: ex.sets }, () => ({ weight: null, reps, rpe: 9, done: true })) });
+
+    const seq = [];
+    let hist = [];
+    for (let wk = 0; wk < 8; wk++) {
+      const t = next(hist, ex);
+      seq.push({ reps: t.reps, action: t.action, note: t.note });
+      hist = [...hist, log(t.reps)];
+    }
+    eq('the bouts walk up the range and then stay there',
+      seq.map((x) => x.reps), [2, 3, 4, 4, 4, 4, 4, 4]);
+    ok('it never asks for load on a machine that has none',
+      !seq.some((x) => x.action === A.ADD_LOAD));
+    ok('it never calls holding the top of the range a stall',
+      !seq.some((x) => x.action === A.STALL));
+    ok('it never says "add load" in words either',
+      !seq.some((x) => /add load|add \d|on a belt/i.test(x.note)));
+    ok('it never says "same weight" about a machine with no weight',
+      !seq.some((x) => /same weight/i.test(x.note)));
+    ok('once at the top it says to hold', seq[3].action === A.HOLD);
+    ok('and points at the machine setting for more, not more time',
+      /machine setting/i.test(seq[3].note) && /not the time/i.test(seq[3].note));
+
+    // The easy day reaches its ceiling in a sane number of sessions and is never told to push.
+    const z = getExercise('z2-main');
+    const zlog = (reps) => ({ date: '2027-01-01', sets: [{ weight: null, reps, rpe: 5, done: true }] });
+    let zh = [];
+    const zseq = [];
+    for (let wk = 0; wk < 9; wk++) {
+      const t = next(zh, z);
+      zseq.push({ reps: t.reps, action: t.action, note: t.note });
+      zh = [...zh, zlog(t.reps)];
+    }
+    eq('the easy day climbs in 5 min steps to its ceiling',
+      zseq.map((x) => x.reps), [30, 35, 40, 45, 50, 55, 60, 60, 60]);
+    ok('it reaches 60 min inside two months', zseq.findIndex((x) => x.reps === z.repRange[1]) <= 8);
+    // Not a search for the word "harder" — the note legitimately uses it to warn AGAINST going
+    // harder. What must be absent is the instruction the interval session gets.
+    ok('at the ceiling it is not told to raise the machine setting',
+      !/raise the machine setting|make it harder/i.test(zseq[7].note));
+    ok('it is told to add a day instead', /add another easy day|add a day/i.test(zseq[7].note));
+    ok('it names 60 min as a ceiling rather than a milestone', /ceiling/i.test(zseq[7].note));
+    ok('the two sessions give different advice at their ceilings',
+      zseq[7].note !== seq[3].note);
   }
 
   // 6. The debrief. Heart rate is a REVIEW tool for this athlete — readable only after the fact —

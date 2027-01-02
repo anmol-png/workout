@@ -1,6 +1,6 @@
 # Zone 2 — Sunday
 
-> Easy walk or ride · guided · 30–60 min · **no resistance volume** · ~70 min including warm-up.
+> Easy walk or ride · 30–60 min · **no resistance volume** · ~70 min including warm-up.
 
 ## Why it is ordered this way
 
@@ -24,15 +24,15 @@
 
 ## What to do
 
-> **The app runs this for you.** Open the session and tap *Start guided session* — it shows one instruction at a time, counts the phase down in large type, and buzzes at every switch. The steps below are the same thing in writing.
+> **The app shows this as a checklist.** Open the session, pick your machine, and tap each row as you finish it — the times in the list are what the machine's own display will read, and the hard rounds log themselves. A phone-based timer is there behind one link if you would rather be counted down.
 
 **A. Easy Walk or Ride**
 
 1. Walk briskly, walk uphill, ride, or row. Whatever you like.
-2. Tap Start guided session and it will time the whole thing.
+2. Tap each of the three rows below as you finish it.
 3. One continuous go. Start at 30 min and build toward 60.
-4. Stay EASY. Full sentences, slightly bored. Harder is not better here.
-5. Log the minutes. One entry, that is the whole exercise.
+4. Stay EASY. Full sentences, slightly bored. Harder is not better.
+5. Ticking the steady row logs it. Nothing else to fill in.
 
 ## Execution notes
 

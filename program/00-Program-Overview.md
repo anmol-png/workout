@@ -15,10 +15,10 @@
 | **Mon** | [Legs](01-Legs.md) | Squat · Quads · Hams · Calves |
 | **Tue** | [Push](02-Push.md) | Chest · Delts · Triceps |
 | **Wed** | [Pull](03-Pull.md) | Back · Rear Delts · Biceps |
-| **Thu** | [Intervals](06-Intervals.md) | 4 hard rounds · guided · ~45 min |
+| **Thu** | [Intervals](06-Intervals.md) | 4 hard rounds · ~45 min |
 | **Fri** | [Lower](04-Lower.md) | Hinge · Hams · Quads · Calves |
 | **Sat** | [Upper](05-Upper.md) | Chest · Back · Delts · Arms |
-| **Sun** | [Zone 2](07-Zone-2.md) | Easy walk or ride · guided · 30–60 min |
+| **Sun** | [Zone 2](07-Zone-2.md) | Easy walk or ride · 30–60 min |
 
 Plus the **Injury Block** for training around an injury. It is not scheduled.
 

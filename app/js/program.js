@@ -102,8 +102,8 @@ export const DAYS = [
   // (cycling vs running), weekly frequency, training status and age all failed to moderate
   // anything. This program trains neither explosive strength nor anything measured by a
   // countermovement jump, so the single documented cost does not apply to it.
-  { key: 'intervals', name: 'Intervals', code: 'INT', subtitle: '4 hard rounds · guided · ~45 min', weekday: 4, conditioning: true, doc: '06-Intervals.md' },
-  { key: 'zone2',     name: 'Zone 2',    code: 'Z2',  subtitle: 'Easy walk or ride · guided · 30–60 min',  weekday: 0, conditioning: true, doc: '07-Zone-2.md' },
+  { key: 'intervals', name: 'Intervals', code: 'INT', subtitle: '4 hard rounds · ~45 min', weekday: 4, conditioning: true, doc: '06-Intervals.md' },
+  { key: 'zone2',     name: 'Zone 2',    code: 'Z2',  subtitle: 'Easy walk or ride · 30–60 min',  weekday: 0, conditioning: true, doc: '07-Zone-2.md' },
   // A layoff block, not a session you add to the week. Pin it to any three days while an injury
   // keeps you off the main program. Renamed from "Cardio & Core": there are real cardio days in
   // the week now, and two things called cardio is one too many.
@@ -664,7 +664,7 @@ export const EXERCISES = [
     increment: 0, unit: 'none', startLoad: null,
     howTo: [
       'Keep going 8–10 more minutes, easy enough to hold a conversation.',
-      'Log the minutes. One entry, that is the whole exercise.',
+      'Tap the cool-down row when you stop. That logs it.',
     ],
     cues: [
       'Easy. Conversational. Under 120 bpm. This is not training, it is the landing.',
@@ -679,15 +679,23 @@ export const EXERCISES = [
     metric: 'min',
     // One continuous easy effort, so the coach never shows the word HARD. See buildGuide.
     guideShape: 'steady',
+    // Progress this in 5 min steps, not 1. See the ADD_REPS branch in progression.js: a 30-60 min
+    // range stepped one minute at a time takes half a year and prints "get 31 min" on the way.
+    metricStep: 5,
+    // 60 min is a ceiling, not a milestone to beat. The value of this session is that it adds
+    // aerobic minutes at an intensity low enough to cost Monday's squat nothing, and "make it
+    // harder" would spend exactly that. More volume comes from another day, not a harder hour.
+    holdNote: '60 min is the ceiling for this session. Past that, add another easy day rather '
+      + 'than more minutes — and keep it easy. Going harder here is what costs you Monday.',
     muscles: { primary: [], secondary: [] },
     sets: 1, repRange: [30, 60], rpe: [4, 5], restSec: 0,
     increment: 0, unit: 'none', startLoad: null,
     howTo: [
       'Walk briskly, walk uphill, ride, or row. Whatever you like.',
-      'Tap Start guided session and it will time the whole thing.',
+      'Tap each of the three rows below as you finish it.',
       'One continuous go. Start at 30 min and build toward 60.',
-      'Stay EASY. Full sentences, slightly bored. Harder is not better here.',
-      'Log the minutes. One entry, that is the whole exercise.',
+      'Stay EASY. Full sentences, slightly bored. Harder is not better.',
+      'Ticking the steady row logs it. Nothing else to fill in.',
     ],
     cues: [
       'ONE continuous effort. 114-133 bpm — 60-70% of an estimated max of 190. If a heart rate',

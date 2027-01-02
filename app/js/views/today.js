@@ -18,7 +18,9 @@ import { shouldAutoregulate, applyAutoregulation, autoregulationPlan } from '../
 import { isPersonalRecord, e1RM, weeklyVolume, weekStart } from '../stats.js';
 import { recommendDay, weekProgress } from '../router.js';
 import { startTimer } from '../timer.js';
-import { buildGuide, MACHINE_SETUP, DEFAULT_MACHINE, setupFor } from '../guide.js';  // setupFor: machine label in the picker toast
+import {
+  buildGuide, MACHINE_SETUP, DEFAULT_MACHINE, setupFor, phaseKey, phaseLink, isPhaseDone,
+} from '../guide.js';
 import { openGuide } from './guide.js';
 import { openSheet, toast, escapeHtml } from '../ui.js';
 import { computePlates, plateClass } from '../plates.js';
@@ -28,7 +30,6 @@ import { WARMUP, rampSets, needsRamp } from '../warmup.js';
 let selectedDay = null;
 let autoOn = false;
 let warmupOpen = false;
-let timelineOpen = false;
 
 export function title() {
   const d = getDay(selectedDay || defaultDay());
@@ -288,17 +289,32 @@ function supersetBlock(group, session, dayKey) {
  * being a static list that goes stale the moment you add 2.5 kg.
  */
 /**
- * The start button for a guided conditioning session, and the machine it will be run on.
+ * The conditioning session as a checklist you tick off, with the machine's own clock as the clock.
  *
- * This card exists because a conditioning session is the one thing in this app that cannot be
- * read off a card and then performed. Everything else here is a list of sets you already know how
- * to do; this is forty minutes of pacing you have to be told, while breathing too hard to read.
- * So the card's whole job is to get you into the coach in one tap.
+ * WHY IT IS A LIST AND NOT A TIMER
  *
- * The machine picker is here rather than behind the swap sheet on purpose. It changes every
- * instruction the coach will give — an incline percentage is meaningless on a rower — so it is
- * the one decision that has to be made BEFORE starting, which makes burying it a mistake. It is
- * also the honest admission that this app does not know which machines a gym has.
+ * It was a timer first — a full-screen coach that counted every phase down and buzzed at each
+ * switch. It worked, and it was the wrong answer: you are standing in front of a treadmill that
+ * already has a clock on it, lit up at eye level, running whether the app likes it or not. A
+ * second clock on a phone in your pocket is a worse copy of a better instrument, and it demands
+ * the phone stay awake and in hand for forty minutes to be of any use. So the machine keeps the
+ * time and the app keeps the plan. The running coach still exists behind one small link at the
+ * bottom for anyone who wants it, but it is no longer the way in.
+ *
+ * WHY EVERY ROW SHOWS ITS CLOCK TIME
+ *
+ * The times in the left column are elapsed minutes from the start of the warm-up, which is
+ * exactly what the treadmill's display reads if you start its timer when you start walking. That
+ * makes the column directly comparable to the machine instead of something to be added up in your
+ * head at minute 22 — the row you are on is the one whose time has passed and whose successor's
+ * has not.
+ *
+ * WHY THE HARD ROWS LOG THEMSELVES
+ *
+ * Ticking a hard round writes it to the session as a logged set. Without that the progression
+ * engine never sees the work, and the whole on-ramp from two-minute bouts to four-minute ones
+ * quietly stops happening — you would be asked to log the same session again, separately, below,
+ * which is the kind of duplicated bookkeeping that ends with neither copy being true.
  */
 function guideCard(dayKey, exercises, session) {
   const main = exercises.find((e) => e.guideShape) || null;
@@ -306,8 +322,8 @@ function guideCard(dayKey, exercises, session) {
 
   const machine = store.getExerciseConfig(main.id)?.machine || DEFAULT_MACHINE;
   const target = computeNextTarget(historyOf(resolved(main), session), resolved(main));
-  // The bout length comes from the progression engine, so the guided session gets longer as the
-  // rounds get completed. Week one is 2 min; it walks to 4. See guide.js.
+  // The bout length comes from the progression engine, so the session gets longer as the rounds
+  // get completed. Week one is 2 min; it walks to 4. See guide.js.
   const boutMin = Math.max(main.repRange[0], Math.min(main.repRange[1], target.reps || main.repRange[0]));
   const plan = buildGuide({
     shape: main.guideShape, boutMin, rounds: main.sets, restSec: main.restSec, machine,
@@ -317,42 +333,100 @@ function guideCard(dayKey, exercises, session) {
     .map(([key, m]) => `<button data-machine="${escapeHtml(key)}" data-mex="${escapeHtml(main.id)}"
       aria-pressed="${key === machine}">${escapeHtml(m.label)}</button>`).join('');
 
-  const rows = plan.steps.map((st, i) => {
-    let at = 0;
-    for (let k = 0; k < i; k++) at += plan.steps[k].seconds;
-    const mm = Math.floor(at / 60);
-    return `<div class="tl-row tl-${st.phase}">
-      <span class="tl-at">${mm}:${String(at % 60).padStart(2, '0')}</span>
-      <span class="tl-what">${escapeHtml(st.title)}${st.round ? ` <span class="dim">${st.round}/${st.rounds}</span>` : ''}</span>
-      <span class="tl-for">${Math.round(st.seconds / 60)} min</span>
-    </div>`;
+  let at = 0;
+  let doneCount = 0;
+  const rows = plan.steps.map((st) => {
+    const clock = `${Math.floor(at / 60)}:${String(at % 60).padStart(2, '0')}`;
+    at += st.seconds;
+    const link = phaseLink(st, main, exercises);
+    const done = isPhaseDone(st, link, session);
+    if (done) doneCount += 1;
+    // "EASY · round 2 of 4" invites the question the list exists to answer — am I on round 2 or
+    // about to start it? The easy phase comes AFTER its round, so it says so.
+    const label = !st.round ? st.title
+      : st.phase === 'hard' ? `${st.title} · round ${st.round} of ${st.rounds}`
+        : `${st.title} · after round ${st.round}`;
+    return `<button class="tl-row tl-${st.phase} ${done ? 'done' : ''}" data-act="phase"
+      data-p="${escapeHtml(phaseKey(st))}"
+      ${link ? `data-pex="${escapeHtml(link.exerciseId)}" data-pi="${link.i}"` : ''}
+      aria-pressed="${done}">
+      <span class="tl-tick" aria-hidden="true">${done ? '✓' : ''}</span>
+      <span class="tl-at">${clock}</span>
+      <span class="tl-body">
+        <b>${escapeHtml(label)}</b>
+        <span class="tl-say">${escapeHtml(st.say)}</span>
+      </span>
+      <span class="tl-for">${Math.round(st.seconds / 60)}<span class="dim">min</span></span>
+    </button>`;
   }).join('');
 
   return `<div class="card guide-card">
     <div class="row between mb">
       <div class="grow">
-        <b>Guided session</b>
-        <div class="xs muted">${escapeHtml(plan.summary)}. The app runs the clock and buzzes at
-          every switch.</div>
+        <b>The session</b>
+        <div class="xs muted">${escapeHtml(plan.summary)}</div>
       </div>
+      <span class="pill ${doneCount === plan.steps.length ? 'good' : ''}">${doneCount} / ${plan.steps.length}</span>
     </div>
 
-    <div class="xs muted mb"><b>Machine</b> — this changes the instructions</div>
+    <div class="xs muted mb"><b>Machine</b> — this changes the settings below</div>
     <div class="machine-pick">${picker}</div>
+
+    <div class="ex-note mt">Start the machine's own timer when you start the warm-up — the times
+      below are what its display will read.</div>
+
+    <div class="timeline">${rows}</div>
+    <div class="xs muted mt">Tap each row as you finish it. The hard rounds log themselves.</div>
 
     ${plan.tips.map((t) => `<div class="ex-note mt">${escapeHtml(t)}</div>`).join('')}
 
-    <button class="btn full primary mt" data-act="guide-start" data-gex="${escapeHtml(main.id)}">
-      Start guided session
+    <button class="btn sm ghost full mt" data-act="guide-start" data-gex="${escapeHtml(main.id)}">
+      Or run it as a timer on the phone
     </button>
-
-    <button class="row between wu-toggle mt" data-act="timeline" aria-expanded="${timelineOpen}">
-      <span><b class="small">The full timeline</b>
-        <span class="xs muted block">Every phase, minute by minute</span></span>
-      <span class="pill">${timelineOpen ? 'Hide' : 'Show'}</span>
-    </button>
-    ${timelineOpen ? `<div class="timeline">${rows}</div>` : ''}
   </div>`;
+}
+
+/**
+ * Tick or untick a phase.
+ *
+ * A phase that maps to a set goes through the same logging path a tapped set row would, so the
+ * minutes land in history, the PR check runs, and the progression engine sees the work. A phase
+ * that maps to nothing gets a flag on the session, which `upsertSession` persists like any other
+ * field — the point being that it survives the phone locking, which is the only reason a
+ * checklist is worth more than a printed card.
+ */
+function togglePhase(btn, session, exercises) {
+  const exId = btn.dataset.pex;
+  const key = btn.dataset.p;
+
+  if (!exId) {
+    session.phases = { ...(session.phases || {}) };
+    if (session.phases[key]) delete session.phases[key];
+    else session.phases[key] = true;
+    store.upsertSession(session);
+    return;
+  }
+
+  const i = Number(btn.dataset.pi);
+  const ex = resolved(getExercise(exId));
+  const entry = entryFor(session, exId);
+  const set = setAt(entry, i);
+
+  if (set.done) {
+    set.done = false;
+    set.isPR = false;
+    store.upsertSession(session);
+    return;
+  }
+
+  if (set.reps == null) {
+    const history = historyOf(ex, session);
+    const t = computeNextTarget(history, ex);
+    set.reps = projectSets(history, ex, t)[i]?.reps || t.reps || ex.repRange[0];
+  }
+  set.done = true;
+  set.isPR = isPersonalRecord(set, historyOf(ex, session), ex).isPR;
+  store.upsertSession(session);
 }
 
 function warmupCard(dayKey, exercises) {
@@ -647,8 +721,8 @@ function wire(root, session, exercises) {
       selectedDay = null;
       return rerender();
     }
-    if (act === 'timeline') {
-      timelineOpen = !timelineOpen;
+    if (act === 'phase') {
+      togglePhase(btn, session, exercises);
       return rerender();
     }
     if (act === 'guide-start') {
