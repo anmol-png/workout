@@ -102,8 +102,8 @@ export const DAYS = [
   // (cycling vs running), weekly frequency, training status and age all failed to moderate
   // anything. This program trains neither explosive strength nor anything measured by a
   // countermovement jump, so the single documented cost does not apply to it.
-  { key: 'intervals', name: 'Intervals', code: 'INT', subtitle: 'VO₂max · 4 × 4 min · non-impact', weekday: 4, conditioning: true, doc: '06-Intervals.md' },
-  { key: 'zone2',     name: 'Zone 2',    code: 'Z2',  subtitle: 'Easy aerobic base · 30–60 min',  weekday: 0, conditioning: true, doc: '07-Zone-2.md' },
+  { key: 'intervals', name: 'Intervals', code: 'INT', subtitle: 'Hard rounds on a bike · ~45 min', weekday: 4, conditioning: true, doc: '06-Intervals.md' },
+  { key: 'zone2',     name: 'Zone 2',    code: 'Z2',  subtitle: 'Easy walk or ride · 30–60 min',  weekday: 0, conditioning: true, doc: '07-Zone-2.md' },
   // A layoff block, not a session you add to the week. Pin it to any three days while an injury
   // keeps you off the main program. Renamed from "Cardio & Core": there are real cardio days in
   // the week now, and two things called cardio is one too many.
@@ -610,7 +610,7 @@ export const EXERCISES = [
     substitutes: ['Dead Bug', 'Hollow Body Hold', 'Bird Dog'],
   },
   {
-    id: 'int-main', day: 'intervals', order: 'A', name: 'Intervals: 4 × 4 min',
+    id: 'int-main', day: 'intervals', order: 'A', name: 'Hard Rounds',
     metric: 'min',
     // No muscles, deliberately. This trains the heart, and crediting it as leg sets would let it
     // pay off squat debt in the router — which is exactly the kind of accounting that ends with
@@ -618,6 +618,23 @@ export const EXERCISES = [
     muscles: { primary: [], secondary: [] },
     sets: 4, repRange: [2, 4], rpe: [9, 9], restSec: 180,
     increment: 0, unit: 'none', startLoad: null,
+    /*
+     * The instructions, in the order you do them, in words that need no decoding.
+     *
+     * These render ON the card, not behind the info button. A conditioning session has no
+     * familiar shape to fall back on: you can hand someone a card that says "Bench Press 3 x 8"
+     * and they know what to do, but "Intervals 4 x 2-4 min" on its own is a riddle. The cues
+     * below carry the evidence and the reasoning; this carries the next thirty seconds.
+     */
+    howTo: [
+      'Pick a bike, or a treadmill set to an incline. Not flat running.',
+      'Warm up 10 min easy first.',
+      'Then 4 rounds of: 2 min HARD, then 3 min EASY.',
+      'HARD = you can get out three or four words, not a sentence.',
+      'EASY = keep moving, slowly. Do not stop and stand there.',
+      'After the 4th round, spin 10 min easy (the card below).',
+      'Log the minutes you held in each hard round.',
+    ],
     cues: [
       'THE PROTOCOL: 4 min hard, 3 min easy, four times. Helgerud et al. (Med Sci Sports Exerc',
       '2007) ran exactly this against long slow distance and lactate-threshold work, MATCHED for',
@@ -643,6 +660,10 @@ export const EXERCISES = [
     muscles: { primary: [], secondary: [] },
     sets: 1, repRange: [8, 12], rpe: [3, 4], restSec: 0,
     increment: 0, unit: 'none', startLoad: null,
+    howTo: [
+      'Keep going 8–10 more minutes, easy enough to hold a conversation.',
+      'Log the minutes. One entry, that is the whole exercise.',
+    ],
     cues: [
       'Easy. Conversational. Under 120 bpm. This is not training, it is the landing.',
       'It also counts toward the week: WHO 2020 asks for 150-300 min of moderate activity a week',
@@ -652,11 +673,17 @@ export const EXERCISES = [
   },
   // ------------------------------------------ ZONE 2  (Sunday)
   {
-    id: 'z2-main', day: 'zone2', order: 'A', name: 'Zone 2: Easy Aerobic',
+    id: 'z2-main', day: 'zone2', order: 'A', name: 'Easy Walk or Ride',
     metric: 'min',
     muscles: { primary: [], secondary: [] },
     sets: 1, repRange: [30, 60], rpe: [4, 5], restSec: 0,
     increment: 0, unit: 'none', startLoad: null,
+    howTo: [
+      'Walk briskly, walk uphill, or ride a bike. Whatever you like.',
+      'One continuous go. Start at 30 min and build toward 60.',
+      'Stay EASY. Full sentences, slightly bored. Harder is not better here.',
+      'Log the minutes. One entry, that is the whole exercise.',
+    ],
     cues: [
       'ONE continuous effort. 114-133 bpm — 60-70% of an estimated max of 190. If a heart rate',
       'monitor is not in the picture: full sentences, nose breathing, slightly bored.',

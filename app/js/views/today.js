@@ -377,6 +377,15 @@ function exerciseCard(baseEx, session) {
 
   // Bodyweight lifts log ADDED weight, so the column means "+kg" and blank means bodyweight.
   const isBW = ex.unit === 'bodyweight';
+  /*
+   * An exercise with nothing to load gets no weight column at all.
+   *
+   * A bike has no stack. Leaving the input there and hoping it is read as optional does not work:
+   * a box with a "kg" placeholder in it reads as a box you are supposed to fill, and the first
+   * question it provokes is "what weight am I meant to put on a treadmill?". Dropping the column
+   * is the only version of this that asks nothing.
+   */
+  const noLoad = ex.unit === 'none';
   const reading = store.getExerciseConfig(ex.id)?.reading || '';
 
   const hintClass = target.action === ACTION.ADD_LOAD ? 'up'
@@ -401,13 +410,13 @@ function exerciseCard(baseEx, session) {
     if (!drop) workingNo += 1;
     if (i >= ex.sets && !drop && !(s.reps > 0)) continue;   // don't render empty trailing rows
     rows.push(`
-      <div class="set ${drop ? 'is-drop' : ''} ${s.reps > 0 ? 'logged' : ''} ${s.done ? 'done' : ''} ${s.isPR ? 'pr' : ''}" data-ex="${ex.id}" data-i="${i}">
+      <div class="set ${noLoad ? 'no-load' : ''} ${drop ? 'is-drop' : ''} ${s.reps > 0 ? 'logged' : ''} ${s.done ? 'done' : ''} ${s.isPR ? 'pr' : ''}" data-ex="${ex.id}" data-i="${i}">
         <button class="set-n" data-act="setopts" aria-label="Options for ${drop ? 'drop' : 'set'} ${workingNo}"
           >${drop ? '↳' : (s.isPR ? '★' : workingNo)}${s.unit ? `<span class="set-u">${s.unit}</span>` : ''}</button>
-        <input type="number" inputmode="decimal" step="${U.step(ex.id, s.unit)}" data-f="weight"
+        ${noLoad ? '' : `<input type="number" inputmode="decimal" step="${U.step(ex.id, s.unit)}" data-f="weight"
           placeholder="${isBW ? 'BW' : (target.weight != null ? U.snapNum(target.weight, ex) : U.unitFor(ex.id))}"
           value="${s.weight == null ? '' : U.num(s.weight, ex.id, s.unit)}"
-          aria-label="${drop ? 'Drop' : 'Set'} ${workingNo} weight in ${U.unitForSet(s, ex.id)}">
+          aria-label="${drop ? 'Drop' : 'Set'} ${workingNo} weight in ${U.unitForSet(s, ex.id)}">`}
         <input type="number" inputmode="numeric" step="${isTimed(ex) ? 5 : 1}" data-f="reps"
           placeholder="${projection[i]?.reps ?? target.reps ?? ex.repRange[0]}"
           value="${s.reps ?? ''}" aria-label="${drop ? 'Drop' : 'Set'} ${workingNo} ${isTimed(ex) ? 'seconds' : 'reps'}">
@@ -431,6 +440,8 @@ function exerciseCard(baseEx, session) {
       <button class="ex-info" data-act="info" aria-label="Details for ${escapeHtml(ex.name)}">i</button>
     </div>
 
+    ${ex.howTo ? `<ol class="how-to">${ex.howTo.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>` : ''}
+
     ${ex.isFinisher ? '' : `
       ${ex.unit === 'dumbbell' || ex.perSide || reading ? `<div class="ex-note">
         ${ex.unit === 'dumbbell' ? 'Log the weight of <b>one</b> dumbbell.' : ''}
@@ -449,12 +460,12 @@ function exerciseCard(baseEx, session) {
         <span class="dim">· ${projection[0].note === 'from your history' ? 'from your own drop-off' : 'estimated'}</span>
       </div>
       <div class="sets">
-        <div class="sets-head"><span></span><span>${isBW ? `+${U.unitFor(ex.id)}`
-          : ex.unit === 'dumbbell' ? `${U.unitFor(ex.id)} ea` : U.unitFor(ex.id)}</span><span>${metricLabel(ex)}</span><span>rpe</span><span></span></div>
+        <div class="sets-head ${noLoad ? 'no-load' : ''}"><span></span>${noLoad ? '' : `<span>${isBW ? `+${U.unitFor(ex.id)}`
+          : ex.unit === 'dumbbell' ? `${U.unitFor(ex.id)} ea` : U.unitFor(ex.id)}</span>`}<span>${metricLabel(ex)}</span><span>rpe</span><span></span></div>
         ${rows.join('')}
         <div class="set-actions">
           ${ex.unit === 'barbell' ? `<button class="btn sm ghost" data-act="plates">Plates</button>` : ''}
-          <button class="btn sm ghost" data-act="drop">+ Drop set</button>
+          ${noLoad ? '' : `<button class="btn sm ghost" data-act="drop">+ Drop set</button>`}
           <button class="btn sm ghost" data-act="prefill">Fill target</button>
           <button class="btn sm ghost" data-act="swap">Swap</button>
         </div>

@@ -1,6 +1,6 @@
 # Zone 2 — Sunday
 
-> Easy aerobic base · 30–60 min · **no resistance volume** · ~70 min including warm-up.
+> Easy walk or ride · 30–60 min · **no resistance volume** · ~70 min including warm-up.
 
 ## Why it is ordered this way
 
@@ -20,11 +20,20 @@
 
 | | Exercise | Sets × Reps | RPE | Rest |
 |---|---|---|---|---|
-| **A** | Zone 2: Easy Aerobic | 1 × 30–60 min | 4–5 | 0 s |
+| **A** | Easy Walk or Ride | 1 × 30–60 min | 4–5 | 0 s |
+
+## What to do
+
+**A. Easy Walk or Ride**
+
+1. Walk briskly, walk uphill, or ride a bike. Whatever you like.
+2. One continuous go. Start at 30 min and build toward 60.
+3. Stay EASY. Full sentences, slightly bored. Harder is not better here.
+4. Log the minutes. One entry, that is the whole exercise.
 
 ## Execution notes
 
-### A. Zone 2: Easy Aerobic
+### A. Easy Walk or Ride
 
 - ONE continuous effort. 114-133 bpm — 60-70% of an estimated max of 190. If a heart rate
 - monitor is not in the picture: full sentences, nose breathing, slightly bored.

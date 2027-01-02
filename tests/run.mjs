@@ -1542,6 +1542,29 @@ section('Conditioning — cardio that does not pay muscle debt');
       eq(`${ex.id}: carries no load`, ex.increment, 0);
       eq(`${ex.id}: measured in minutes`, ex.metric, 'min');
       ok(`${ex.id}: has a warm-up`, Array.isArray(WARMUP[d.key]) && WARMUP[d.key].length > 0);
+
+      /*
+       * Every conditioning exercise must carry plain instructions that render ON the card.
+       *
+       * This exists because the first version did not, and the session was unusable: the card
+       * said "Intervals: 4 x 4 min", offered four rows asking for a weight, and put the actual
+       * protocol fourteen lines deep behind the info button. The user opened it and asked "it
+       * just says intervals, what am I supposed to do?". A lifting card can lean on the fact
+       * that you already know what a bench press is. A bike session cannot lean on anything.
+       *
+       * The length caps are the point, not decoration. An instruction you have to re-read on a
+       * treadmill is not an instruction, so each step must fit a phone line, and the list must
+       * be short enough to hold in your head between rounds.
+       */
+      ok(`${ex.id}: has step-by-step instructions on the card`,
+        Array.isArray(ex.howTo) && ex.howTo.length >= 2);
+      ok(`${ex.id}: instructions are short enough to read mid-session`,
+        ex.howTo.length <= 8 && ex.howTo.every((s) => s.length <= 72));
+      ok(`${ex.id}: instructions tell you what to record`,
+        ex.howTo.some((s) => /log/i.test(s)));
+      // No citations, no abbreviations, no Greek. Those live in cues, which the card hides.
+      ok(`${ex.id}: instructions name no studies`,
+        !ex.howTo.some((s) => /et al|\b(19|20)\d\d\b|VO.?max|P < |SMD/i.test(s)));
     }
   }
 

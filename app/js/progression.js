@@ -449,7 +449,18 @@ export function projectSets(rawHistory, exercise, target) {
    * Calibration is the one case that inverts: there is no earned target, so the mid-range figure
    * is a best guess to bracket rather than a floor to clear — average-pinning is right there.
    */
-  const scale = target.action === ACTION.CALIBRATE
+  /*
+   * ...and an exercise with no load inverts the inversion, back to the bottom of the range.
+   *
+   * Mid-range bracketing is right when you are hunting for a weight: you do not know whether 40
+   * or 60 is the number, so you start in the middle and move. On a bike there is no number to
+   * hunt for — the range IS the progression, 2 min to 4 min, and day one is 2. Projecting 3
+   * there would also contradict the two things printed either side of it: the hint that says
+   * "start at the bottom of the range", and the instructions that say "2 min HARD". Three
+   * different numbers for the same round is how a session stops being followed.
+   */
+  const unloaded = exercise.unit === 'none';
+  const scale = target.action === ACTION.CALIBRATE && !unloaded
     ? (avgShape > 0 ? ((lo + hi) / 2) / avgShape : 1)
     : (floorShape > 0 ? (target.reps || lo) / floorShape : 1);
 

@@ -1,6 +1,6 @@
 # Intervals — Thursday
 
-> VO₂max · 4 × 4 min · non-impact · **no resistance volume** · ~47 min including warm-up.
+> Hard rounds on a bike · ~45 min · **no resistance volume** · ~47 min including warm-up.
 
 ## Why it is ordered this way
 
@@ -22,12 +22,29 @@
 
 | | Exercise | Sets × Reps | RPE | Rest |
 |---|---|---|---|---|
-| **A** | Intervals: 4 × 4 min | 4 × 2–4 min | 9 | 3 min |
+| **A** | Hard Rounds | 4 × 2–4 min | 9 | 3 min |
 | **B** | Cool-down Spin | 1 × 8–12 min | 3–4 | 0 s |
+
+## What to do
+
+**A. Hard Rounds**
+
+1. Pick a bike, or a treadmill set to an incline. Not flat running.
+2. Warm up 10 min easy first.
+3. Then 4 rounds of: 2 min HARD, then 3 min EASY.
+4. HARD = you can get out three or four words, not a sentence.
+5. EASY = keep moving, slowly. Do not stop and stand there.
+6. After the 4th round, spin 10 min easy (the card below).
+7. Log the minutes you held in each hard round.
+
+**B. Cool-down Spin**
+
+1. Keep going 8–10 more minutes, easy enough to hold a conversation.
+2. Log the minutes. One entry, that is the whole exercise.
 
 ## Execution notes
 
-### A. Intervals: 4 × 4 min
+### A. Hard Rounds
 
 - THE PROTOCOL: 4 min hard, 3 min easy, four times. Helgerud et al. (Med Sci Sports Exerc
 - 2007) ran exactly this against long slow distance and lactate-threshold work, MATCHED for

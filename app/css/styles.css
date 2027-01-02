@@ -611,3 +611,26 @@ button.set-n:active { opacity: .6 }
   background: var(--accent-dim);
 }
 .wk-num { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- how-to
+ * The numbered instructions that sit ON a conditioning card.
+ *
+ * Styled as a step list rather than as the muted hint text the rest of the card uses: this is not
+ * a footnote about the exercise, it IS the exercise. A bike session has no shape you already know,
+ * so the card has to spell out the next thirty seconds in full size, readable at arm's length on
+ * a treadmill. Numbers, not bullets — the order is the instruction.
+ */
+.how-to {
+  margin: 0 14px 12px; padding: 11px 12px 11px 30px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  border-radius: 9px;
+  font-size: 13.5px; line-height: 1.5; color: var(--text);
+}
+.how-to li { padding: 2.5px 0; }
+.how-to li::marker { color: var(--accent); font-weight: 800; font-size: 12px; }
+
+/* A set row for an exercise with nothing to load: four columns, no weight box. */
+.sets-head.no-load, .set.no-load {
+  grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) 42px;
+}
